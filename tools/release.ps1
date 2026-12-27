@@ -44,7 +44,7 @@ foreach ($dir in Get-ChildItem "$root\mods" -Directory | Sort-Object Name) {
     if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
     Build-Project (Get-ChildItem $dir.FullName -Filter *.csproj).FullName @("-p:DistDir=$Out\stage")
     Copy-Item "$($dir.FullName)\README.md" $stage
-    Copy-Item "$root\LICENSE" $stage -ErrorAction SilentlyContinue
+    Copy-Item "$root\LICENSE" $stage
     # ゲームのファイルを配らないための確認
     $game = Get-ChildItem $stage -Recurse -File | Where-Object { $_.Name -match '^(TerraMachina|GodotSharp).*\.(dll|exe|pck)$' }
     if ($game) { throw "ゲームのファイルが入っています: $($game.Name -join ', ')" }
@@ -78,7 +78,8 @@ $body = [ordered]@{ schemaVersion = 1; manager = [ordered]@{ version = $version;
 [IO.File]::WriteAllText($Catalog, ($body | ConvertTo-Json -Depth 8) + "`n", (New-Object Text.UTF8Encoding $false))
 
 # 配布物に、PC のフォルダ名や利用者名が残っていないかを見る
-$words = @($env:USERNAME, $root, $root.Replace('\', '/')) | Where-Object { $_ }
+# (利用者名は公開先の名前と同じことがあるので、フォルダ名の形で探す)
+$words = @("Users\$env:USERNAME", "Users/$env:USERNAME", $root, $root.Replace('\', '/'))
 $checks = @($files.File) + $Catalog
 foreach ($path in $checks) {
   $streams = if ($path -like '*.zip') { $z = [IO.Compression.ZipFile]::OpenRead($path); $z.Entries | ForEach-Object { $m = New-Object IO.MemoryStream; $s = $_.Open(); $s.CopyTo($m); $s.Dispose(); , $m.ToArray() }; $z.Dispose() } else { , [IO.File]::ReadAllBytes($path) }

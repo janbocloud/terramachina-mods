@@ -8,6 +8,7 @@
 | [blueprint-share](mods/blueprint-share/README.md) | ブループリントツールの設計図を、文字列とファイルで書き出し・取り込みする | v1.0.5 |
 
 MOD は、[MOD 管理ツール](manager/README.md)（Windows のアプリ）で入れられる。
+ダウンロードは [Releases](https://github.com/janbocloud/terramachina-mods/releases) から。
 
 ## ビルド
 
@@ -54,7 +55,7 @@ MOD は、[MOD 管理ツール](manager/README.md)（Windows のアプリ）で�
 
 ## 公開
 
-1. `Directory.Build.props` の `GitHubRepository` に、公開先を「所有者/リポジトリ」で書く。
+1. 公開先は `Directory.Build.props` の `GitHubRepository`（所有者/リポジトリ）。
 2. 新しい版を出すときは、MOD なら `mod.json` の `version`、管理ツールなら `manager/ModManager.csproj` の `Version` を上げる。
    MOD の名前・説明・確認したゲームの版は、MOD のフォルダの `release.json` に書く。
 3. 配布するファイルと一覧を作る。
@@ -72,3 +73,9 @@ MOD は、[MOD 管理ツール](manager/README.md)（Windows のアプリ）で�
    説明に SHA-256 を書く。
 5. `catalog.json` をコミットして `main` に push する。
    管理ツールは `main` の `catalog.json` を読むので、必ずファイルを載せたあとにする。
+
+## ライセンス
+
+[MIT](LICENSE)。
+`blueprint-share` に入っている Harmony も MIT で、ライセンス文は zip の `THIRD-PARTY.txt` にある。
+ゲームの名称・画像などの権利は、各権利者に帰属する。
