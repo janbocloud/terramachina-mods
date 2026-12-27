@@ -3,6 +3,8 @@
   <Import Project="$(MSBuildThisFileDirectory)Local.props" Condition="Exists('$(MSBuildThisFileDirectory)Local.props')" />
   <PropertyGroup>
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Terra Machina</GameDir>
+    <!-- 管理ツールが一覧と zip を取りに行く、公開先のリポジトリ (所有者/リポジトリ)。公開するときに決める -->
+    <GitHubRepository Condition="'$(GitHubRepository)' == ''"></GitHubRepository>
     <GameData>$(GameDir)\data_TerraMachina_windows_x86_64</GameData>
     <DistDir>$(MSBuildThisFileDirectory)dist\mods</DistDir>
     <!-- 公開する DLL に、PC のフォルダ名を残さない -->

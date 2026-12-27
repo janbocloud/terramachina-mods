@@ -21,6 +21,8 @@
 
 ## 入れ方
 
+[MOD 管理ツール](../../manager/README.md)で入れるか、次のように手で置く。
+
 1. `blueprint-share` フォルダを `%APPDATA%\Godot\app_userdata\TerraMachina\mods` に置く。
 2. ゲームを起動し直す。
 

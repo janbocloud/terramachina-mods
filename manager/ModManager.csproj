@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Windows 10・11 に入っている .NET Framework 4.8 で動く、exe 1 つのアプリ -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>TerraMachinaModManager</AssemblyName>
+    <RootNamespace>ModManager</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Version>1.0.0</Version>
+    <Product>TerraMachina MOD Manager</Product>
+    <AssemblyTitle>TerraMachina MOD Manager</AssemblyTitle>
+    <Company>TerraMachina MODs</Company>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <GenerateSupportedRuntime>true</GenerateSupportedRuntime>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="Microsoft.VisualBasic" />
+    <Resource Include="app.ico" />
+    <!-- 公開先 (所有者/リポジトリ)。Directory.Build.props の GitHubRepository -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>Repository</_Parameter1><_Parameter2>$(GitHubRepository)</_Parameter2></AssemblyAttribute>
+  </ItemGroup>
+</Project>

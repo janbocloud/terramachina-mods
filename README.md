@@ -7,6 +7,8 @@
 | --- | --- | --- |
 | [blueprint-share](mods/blueprint-share/README.md) | ブループリントツールの設計図を、文字列とファイルで書き出し・取り込みする | v1.0.5 |
 
+MOD は、[MOD 管理ツール](manager/README.md)（Windows のアプリ）で入れられる。
+
 ## ビルド
 
 必要なもの：.NET 8 以降の SDK、TerraMachina 本体。
@@ -39,3 +41,34 @@
    ```powershell
    dotnet run --project tests/blueprint-share -c Release -- --planner フォルダ
    ```
+
+4. MOD 管理ツールのビルドとテスト（ゲーム本体は不要。一時フォルダだけを使う）。
+
+   ```powershell
+   dotnet build manager -c Release
+   ```
+
+   ```powershell
+   dotnet run --project tests/manager -c Release
+   ```
+
+## 公開
+
+1. `Directory.Build.props` の `GitHubRepository` に、公開先を「所有者/リポジトリ」で書く。
+2. 新しい版を出すときは、MOD なら `mod.json` の `version`、管理ツールなら `manager/ModManager.csproj` の `Version` を上げる。
+   MOD の名前・説明・確認したゲームの版は、MOD のフォルダの `release.json` に書く。
+3. 配布するファイルと一覧を作る。
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\release.ps1
+   ```
+
+   `dist/release` に zip と exe ができ、`catalog.json` が書き換わる。
+   `catalog.json` に同じ版がある MOD は、公開済みとして作り直さない。
+   公開する前に作り直すときは `-Rebuild` を付ける。
+   同じ版のまま中身を差し替えると SHA-256 が合わなくなり、導入できなくなる。
+
+4. GitHub の Releases に、表示されたタグの名前でファイルを載せる。
+   説明に SHA-256 を書く。
+5. `catalog.json` をコミットして `main` に push する。
+   管理ツールは `main` の `catalog.json` を読むので、必ずファイルを載せたあとにする。
