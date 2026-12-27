@@ -14,7 +14,7 @@
                               ],
                      "saveSafe":  true,
                      "name":  {
-                                  "ja":  "設計図の入出力",
+                                  "ja":  "設計図シェア",
                                   "en":  "Blueprint Share"
                               },
                      "description":  {
@@ -23,7 +23,7 @@
                                      },
                      "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/blueprint-share",
                      "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/blueprint-share-1.0.0/blueprint-share-1.0.0.zip",
-                     "sha256":  "05473bf65b5f656d715022e12e71f9bea2c39d5213f37242affe087f54f42b9e"
+                     "sha256":  "c130dd6fdafa0710fa5a1a819aae6580660a67f6e7329a7a89f57145670634d8"
                  }
              ]
 }
