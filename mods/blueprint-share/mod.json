@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "blueprint.share",
+  "version": "1.0.0",
+  "assembly": "BlueprintShare.dll",
+  "entryType": "BlueprintShare.Boot"
+}

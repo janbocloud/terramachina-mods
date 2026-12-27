@@ -1,0 +1,13 @@
+<Project>
+  <!-- ゲームの場所。違うときは Local.props (Git に入れない) に <GameDir> を書く。 -->
+  <Import Project="$(MSBuildThisFileDirectory)Local.props" Condition="Exists('$(MSBuildThisFileDirectory)Local.props')" />
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Terra Machina</GameDir>
+    <GameData>$(GameDir)\data_TerraMachina_windows_x86_64</GameData>
+    <DistDir>$(MSBuildThisFileDirectory)dist\mods</DistDir>
+    <!-- 公開する DLL に、PC のフォルダ名を残さない -->
+    <PathMap>$(MSBuildThisFileDirectory)=/</PathMap>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+</Project>

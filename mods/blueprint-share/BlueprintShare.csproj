@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Version>1.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <ModOutput>$(DistDir)\blueprint-share</ModOutput>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- ゲームの DLL は、ゲームに入っているものをそのまま使う。出力・配布物には入れない -->
+    <Reference Include="TerraMachina" HintPath="$(GameData)\TerraMachina.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(GameData)\GodotSharp.dll" Private="false" />
+    <PackageReference Include="Lib.Harmony" Version="2.3.6" />
+    <InternalsVisibleTo Include="BlueprintShare.Tests" />
+  </ItemGroup>
+  <Target Name="CopyMod" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath);$(ProjectDepsFilePath);$(OutDir)0Harmony.dll;mod.json;THIRD-PARTY.txt" DestinationFolder="$(ModOutput)" />
+  </Target>
+</Project>
