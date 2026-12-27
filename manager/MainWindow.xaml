@@ -6,8 +6,12 @@
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 
       <DockPanel>
-        <Button x:Name="PlayButton" DockPanel.Dock="Right" Style="{StaticResource Primary}" Padding="22,9" VerticalAlignment="Center" Click="Play"/>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+          <Button x:Name="SettingsButton" Style="{StaticResource Quiet}" Padding="18,9" Margin="0,0,8,0" Click="OpenSettings"/>
+          <Button x:Name="PlayButton" Style="{StaticResource Primary}" Padding="22,9" Click="Play"/>
+        </StackPanel>
         <StackPanel>
+          <Image x:Name="Logo" Height="44" HorizontalAlignment="Left" Margin="0,0,0,4" RenderOptions.BitmapScalingMode="HighQuality" Visibility="Collapsed"/>
           <TextBlock x:Name="Heading" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Strong}"/>
           <TextBlock x:Name="Subheading" Foreground="{StaticResource Muted}" FontSize="12.5" Margin="0,2,0,0"/>
         </StackPanel>
@@ -18,7 +22,6 @@
         <Button x:Name="ManagerButton" Margin="0,0,8,8" Click="OpenManager" Visibility="Collapsed"/>
         <Button x:Name="AddButton" Margin="0,0,8,8" Click="AddZip"/>
         <Button x:Name="FolderButton" Margin="0,0,8,8" Style="{StaticResource Quiet}" Click="OpenFolder"/>
-        <Button x:Name="LanguageButton" Margin="0,0,0,8" Style="{StaticResource Quiet}" Click="SwitchLanguage"/>
       </WrapPanel>
 
       <Border x:Name="Notice" Grid.Row="2" Margin="0,8,0,4" Padding="14,9" BorderThickness="3,0,0,0" Background="{StaticResource Panel}" Visibility="Collapsed">
@@ -64,6 +67,46 @@
         <TextBlock x:Name="VersionText" DockPanel.Dock="Right" Foreground="{StaticResource Muted}" FontSize="12"/>
         <TextBlock x:Name="Footer" Foreground="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
       </DockPanel>
+    </Grid>
+
+    <!-- 設定 -->
+    <Grid x:Name="SettingsPage" Margin="24,20,24,16" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+      <DockPanel>
+        <Button x:Name="BackButton" DockPanel.Dock="Right" IsCancel="True" Click="CloseSettings"/>
+        <TextBlock x:Name="SettingsTitle" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Strong}" VerticalAlignment="Center"/>
+      </DockPanel>
+      <ScrollViewer x:Name="SettingsScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,16,-12,0" Padding="0,0,12,0">
+        <StackPanel>
+          <TextBlock x:Name="LanguageTitle" Style="{StaticResource Section}" Margin="0,0,0,10"/>
+          <WrapPanel>
+            <RadioButton x:Name="LanguageAuto" Style="{StaticResource Choice}" GroupName="Language" Tag="" Checked="PickLanguage"/>
+            <RadioButton x:Name="LanguageJa" Style="{StaticResource Choice}" GroupName="Language" Tag="ja" Content="日本語" Checked="PickLanguage"/>
+            <RadioButton x:Name="LanguageEn" Style="{StaticResource Choice}" GroupName="Language" Tag="en" Content="English" Checked="PickLanguage"/>
+          </WrapPanel>
+          <TextBlock x:Name="HelpTitle" Style="{StaticResource Section}"/>
+          <ItemsControl x:Name="Help" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="0,0,0,12">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Key}" FontWeight="Bold" Foreground="{StaticResource Strong}" TextWrapping="Wrap" Margin="0,0,16,0"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" LineHeight="21"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock x:Name="LinkTitle" Style="{StaticResource Section}" Margin="0,12,0,10"/>
+          <WrapPanel>
+            <Button x:Name="WikiButton" Margin="0,0,8,8" Click="OpenWiki"/>
+            <Button x:Name="SourceButton" Margin="0,0,8,8" Click="OpenSource"/>
+          </WrapPanel>
+          <TextBlock x:Name="WikiText" Foreground="{StaticResource Muted}" FontSize="12.5" TextWrapping="Wrap"/>
+          <TextBlock x:Name="CreditTitle" Style="{StaticResource Section}"/>
+          <TextBlock x:Name="CreditText" TextWrapping="Wrap" LineHeight="22"/>
+          <Button x:Name="AuthorButton" Content="janbocloud.com" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="0,10,0,12" Click="OpenAuthor"/>
+        </StackPanel>
+      </ScrollViewer>
     </Grid>
 
     <!-- 確認と、作業中の表示 -->

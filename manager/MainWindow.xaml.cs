@@ -16,7 +16,8 @@ namespace ModManager
 {
 	public partial class MainWindow : Window
 	{
-		private const string SteamLink = "steam://rungameid/5339480";
+		internal const string SteamId = "5339480";
+		private const string SteamLink = "steam://rungameid/" + SteamId, WikiPage = "https://terra-machina.janbocloud.com/", AuthorPage = "https://janbocloud.com/";
 		private readonly ModStore store;
 		private readonly Source source;
 		private readonly string languageFile;
@@ -27,12 +28,18 @@ namespace ModManager
 		private bool busy, running;
 		private TaskCompletionSource<bool>? answer;
 
-		public MainWindow(string mods, string data, string repository, string? catalogFolder, string? language)
+		public MainWindow(string mods, string data, string repository, string? catalogFolder, string? language, string? steam)
 		{
 			languageFile = Path.Combine(data, "language.txt");
 			language ??= Try(() => File.Exists(languageFile) ? File.ReadAllText(languageFile).Trim() : null);
-			if (language is "ja" or "en") Texts.Japanese = language == "ja";
+			Texts.Use(language);
 			InitializeComponent();
+			// ここで選んでも PickLanguage は何もしない (設定の画面を開いているときだけ記録する)
+			(language == "ja" ? LanguageJa : language == "en" ? LanguageEn : LanguageAuto).IsChecked = true;
+			Logo.Source = SteamLogo.Load(steam);
+			bool logo = Logo.Source != null;
+			Logo.Visibility = logo ? Visibility.Visible : Visibility.Collapsed;
+			Heading.Visibility = logo ? Visibility.Collapsed : Visibility.Visible;
 			store = new ModStore(mods, GameRunning, path => FileSystem.DeleteDirectory(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin));
 			source = new Source(repository, Path.Combine(data, "catalog.json"), catalogFolder);
 			running = GameRunning();
@@ -78,14 +85,15 @@ namespace ModManager
 		private void Render()
 		{
 			Heading.Text = Title = Texts.Get("Heading");
-			Subheading.Text = Texts.Get("Subheading");
+			Subheading.Text = Texts.Get(Logo.Source != null ? "SubheadingLogo" : "Subheading");
+			System.Windows.Automation.AutomationProperties.SetName(Logo, Texts.Get("Heading"));
+			SettingsButton.Content = SettingsTitle.Text = Texts.Get("Settings");
 			PlayButton.Content = Texts.Get("Play");
 			PlayButton.IsEnabled = !running;
 			RefreshButton.Content = Texts.Get("Refresh");
 			AddButton.Content = Texts.Get("Add");
 			AddButton.IsEnabled = !running;
 			FolderButton.Content = Texts.Get("Folder");
-			LanguageButton.Content = Texts.Get("Language");
 			Footer.Text = footer();
 			string version = ManagerVersion();
 			bool update = catalog != null && catalog.ManagerVersion.Length > 0 && Manifest.Compare(catalog.ManagerVersion, version) > 0;
@@ -108,6 +116,22 @@ namespace ModManager
 			Cards.ItemsSource = cards;
 			Empty.Text = Texts.Get("Empty");
 			Empty.Visibility = cards.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+		}
+
+		private void RenderSettings()
+		{
+			BackButton.Content = Texts.Get("Back");
+			LanguageTitle.Text = Texts.Get("LanguageTitle");
+			LanguageAuto.Content = Texts.Get("LanguageAuto");
+			HelpTitle.Text = Texts.Get("HelpTitle");
+			Help.ItemsSource = new[] { "HelpInstall", "HelpSwitch", "HelpRemove", "HelpZip", "HelpGame", "HelpMulti" }.Select(k => new KeyValuePair<string, string>(Texts.Get(k + "Name"), Texts.Get(k))).ToList();
+			LinkTitle.Text = Texts.Get("LinkTitle");
+			WikiButton.Content = Texts.Get("Wiki");
+			WikiText.Text = Texts.Get("WikiText");
+			SourceButton.Content = Texts.Get("Source");
+			SourceButton.Visibility = source.Page.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+			CreditTitle.Text = Texts.Get("CreditTitle");
+			CreditText.Text = Texts.Get("Credit", ManagerVersion());
 		}
 
 		private static string ManagerVersion() => Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
@@ -282,6 +306,7 @@ namespace ModManager
 		private void DropZip(object sender, DragEventArgs e)
 		{
 			if (busy || !(e.Data.GetData(DataFormats.FileDrop) is string[] files)) return;
+			ShowSettings(false);
 			if (files.Length != 1 || !files[0].EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
 			{
 				Say("Red", () => Texts.Get("OneZip"));
@@ -347,17 +372,46 @@ namespace ModManager
 			return await Ask(Texts.Get(title, card.Title), string.Join("\n", lines) + (needs.Length > 0 ? Texts.Get("NeededBy", string.Join(", ", needs)) : ""), Texts.Get(remove ? "Remove" : "TurnOff"));
 		}
 
-		private void SwitchLanguage(object sender, RoutedEventArgs e)
+		private void ShowSettings(bool on)
 		{
-			Texts.Japanese = !Texts.Japanese;
+			SettingsPage.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+			Page.Visibility = on ? Visibility.Hidden : Visibility.Visible;
+		}
+
+		private void OpenSettings(object sender, RoutedEventArgs e)
+		{
+			RenderSettings();
+			SettingsScroll.ScrollToTop();
+			ShowSettings(true);
+			BackButton.Focus();
+		}
+
+		private void CloseSettings(object sender, RoutedEventArgs e)
+		{
+			ShowSettings(false);
+			SettingsButton.Focus();
+		}
+
+		private void PickLanguage(object sender, RoutedEventArgs e)
+		{
+			if (SettingsPage.Visibility != Visibility.Visible) return;
+			string language = (string)((FrameworkElement)sender).Tag;
+			Texts.Use(language);
 			Try(() =>
 			{
 				Directory.CreateDirectory(Path.GetDirectoryName(languageFile)!);
-				File.WriteAllText(languageFile, Texts.Japanese ? "ja" : "en");
+				File.WriteAllText(languageFile, language);
 				return "";
 			});
 			Render();
+			RenderSettings();
 		}
+
+		private void OpenWiki(object sender, RoutedEventArgs e) => Open(Texts.Japanese ? WikiPage : WikiPage + "en/");
+
+		private void OpenSource(object sender, RoutedEventArgs e) => Open(source.Page);
+
+		private void OpenAuthor(object sender, RoutedEventArgs e) => Open(AuthorPage);
 
 		private void OpenFolder(object sender, RoutedEventArgs e) => Work(async () =>
 		{

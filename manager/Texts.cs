@@ -7,7 +7,11 @@ namespace ModManager
 	/// <summary>画面の文 (日本語・英語)</summary>
 	internal static class Texts
 	{
-		public static bool Japanese = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja";
+		// 選んでいないときは、Windows の表示言語に合わせる (日本語なら日本語、ほかは英語)
+		private static readonly bool System = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja";
+		public static bool Japanese = System;
+
+		public static void Use(string? language) => Japanese = language is "ja" or "en" ? language == "ja" : System;
 
 		public static string Get(string key, params object[] args)
 		{
@@ -23,7 +27,31 @@ namespace ModManager
 		private static readonly Dictionary<string, (string, string)> All = new Dictionary<string, (string, string)>
 		{
 			["Heading"] = ("TerraMachina MOD 管理ツール", "TerraMachina MOD Manager"),
-			["Subheading"] = ("非公式のツールです。変更は、ゲームを起動すると反映されます。", "Unofficial tool. Changes take effect when you start the game."),
+			["Subheading"] = ("変更は、ゲームを起動すると反映されます。", "Changes take effect when you start the game."),
+			["SubheadingLogo"] = ("MOD 管理ツール ・ 変更は、ゲームを起動すると反映されます。", "MOD Manager · Changes take effect when you start the game."),
+			["Settings"] = ("設定", "Settings"),
+			["Back"] = ("戻る", "Back"),
+			["LanguageTitle"] = ("言語", "Language"),
+			["LanguageAuto"] = ("PC と同じ", "Same as this PC"),
+			["HelpTitle"] = ("使い方", "How to use"),
+			["HelpInstallName"] = ("導入・更新", "Install and update"),
+			["HelpInstall"] = ("一覧の「導入」を押すと、MOD が入ります。\n新しい版があるときは「更新」が出ます。「更新を確認」で、一覧を読み直します。", "Press \"Install\" in the list to add a MOD.\n\"Update\" appears when a new version is out. \"Check for updates\" reloads the list."),
+			["HelpSwitchName"] = ("有効・無効", "On and off"),
+			["HelpSwitch"] = ("スイッチを切ると、MOD を残したまま、ゲームが読み込まなくなります。", "Turn the switch off to keep a MOD without the game loading it."),
+			["HelpRemoveName"] = ("削除", "Remove"),
+			["HelpRemove"] = ("MOD のフォルダを、ごみ箱に移します。", "The MOD's folder is moved to the Recycle Bin."),
+			["HelpZipName"] = ("zip から追加", "Add from zip"),
+			["HelpZip"] = ("一覧にない MOD は、zip を選ぶか、この画面へドラッグすると追加できます。\nMOD は PC で動くプログラムなので、信頼できる人が作ったものだけを追加してください。", "For MODs not in the list, choose a zip or drop it on this window.\nMODs are programs that run on your PC, so only add ones from people you trust."),
+			["HelpGameName"] = ("変更が反映されないとき", "If a change does not show up"),
+			["HelpGame"] = ("ゲームの実行中は、MOD を変更できません。\nゲームを終了して変更し、もう一度起動してください。", "MODs cannot be changed while the game is running.\nClose the game, make the change, then start it again."),
+			["HelpMultiName"] = ("マルチプレイ", "Multiplayer"),
+			["HelpMulti"] = ("全員が、同じ MOD の同じ版を有効にしている必要があります。", "Everyone needs the same MODs, in the same versions, turned on."),
+			["LinkTitle"] = ("リンク", "Links"),
+			["Wiki"] = ("攻略サイト「Terra Machina Wiki」", "Terra Machina Wiki"),
+			["WikiText"] = ("アイテム・研究・バイオームなどのデータと、設計図をやり取りできる「生産プランナー」があります。", "Data on items, research, biomes and more, plus the Production Planner that can exchange blueprints."),
+			["Source"] = ("配布元（GitHub）", "Download site (GitHub)"),
+			["CreditTitle"] = ("クレジット", "Credits"),
+			["Credit"] = ("TerraMachina MOD 管理ツール {0}\n制作：JANBO\nゲームのロゴ・名称などの権利は、各権利者に帰属します。", "TerraMachina MOD Manager {0}\nCreated by JANBO\nThe game's logo, name and other rights belong to their respective owners."),
 			["Play"] = ("ゲームを起動", "Play"),
 			["Refresh"] = ("更新を確認", "Check for updates"),
 			["Add"] = ("zip から追加", "Add from zip"),
@@ -31,7 +59,6 @@ namespace ModManager
 			["TurnOff"] = ("無効にする", "Turn off"),
 			["OpenError"] = ("開けませんでした。\n{0}", "Could not open it.\n{0}"),
 			["Folder"] = ("MOD のフォルダを開く", "Open MOD folder"),
-			["Language"] = ("English", "日本語"),
 			["Install"] = ("導入", "Install"),
 			["Update"] = ("更新", "Update"),
 			["Remove"] = ("削除", "Remove"),

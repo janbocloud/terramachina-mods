@@ -15,7 +15,7 @@ namespace ModManager
 		protected override void OnStartup(StartupEventArgs e)
 		{
 			base.OnStartup(e);
-			// 動作を確かめるときだけ使う指定。--mods MOD のフォルダ / --catalog catalog.json と zip のあるフォルダ / --data 記録の場所 / --lang ja か en
+			// 動作を確かめるときだけ使う指定。--mods MOD のフォルダ / --catalog catalog.json と zip のあるフォルダ / --data 記録の場所 / --lang ja か en / --steam Steam のフォルダ (ロゴを読む場所)
 			var options = new Dictionary<string, string>();
 			for (int n = 0; n + 1 < e.Args.Length; n += 2) options[e.Args[n]] = e.Args[n + 1];
 			string? Option(string name) => options.TryGetValue(name, out string? value) ? value : null;
@@ -38,7 +38,7 @@ namespace ModManager
 				MessageBox.Show(error.Exception.Message, "TerraMachina MOD Manager", MessageBoxButton.OK, MessageBoxImage.Error);
 			};
 			string repository = Assembly.GetExecutingAssembly().GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "Repository")?.Value ?? "";
-			new MainWindow(mods, data, repository, Option("--catalog"), Option("--lang")).Show();
+			new MainWindow(mods, data, repository, Option("--catalog"), Option("--lang"), Option("--steam")).Show();
 		}
 	}
 }
