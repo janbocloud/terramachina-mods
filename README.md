@@ -33,3 +33,9 @@
    ```powershell
    dotnet run --project tests/blueprint-share -c Release
    ```
+
+   攻略サイトの生産プランナーが作った設計図（JSON のフォルダ）を、ゲームの検証に通すこともできる。
+
+   ```powershell
+   dotnet run --project tests/blueprint-share -c Release -- --planner フォルダ
+   ```

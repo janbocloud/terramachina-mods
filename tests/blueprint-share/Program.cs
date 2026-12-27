@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json;
 using BlueprintShare;
 using TerraMachina.Core;
@@ -16,6 +17,7 @@ string Reason(Action action)
 string Json(object value) => JsonSerializer.Serialize(value, SaveCodec.Options);
 
 Importer.Check();
+if (args is ["--planner", string folder]) return Planner(folder);
 SessionData world = SessionData.Create(false, 12345);
 SessionData other = SessionData.Create(false, 999);
 world.WorldId = Guid.NewGuid().ToString("N");
@@ -108,3 +110,43 @@ if (args.Length > 0)
 }
 Console.WriteLine(failed == 0 ? "すべて OK" : $"{failed} 件が NG");
 return failed == 0 ? 0 : 1;
+
+// 攻略サイトの生産プランナーが作った設計図 (npm run check:planner の TM_BLUEPRINT_OUT) を、ゲームの検証に通す
+int Planner(string folder)
+{
+	const BindingFlags members = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static;
+	MethodInfo newMachine = typeof(ConstructionRules).GetMethod("NewMachine", members)!;
+	MethodInfo current = typeof(Items).GetMethod("CurrentComponentRecipe", members)!;
+	MethodInfo canCraft = typeof(Fabrication).GetMethod("CanCraft", members, new[] { typeof(MachineData), typeof(ItemKind) })!;
+	SessionData data = SessionData.Create(false, 1);
+	int files = 0, machines = 0, set = 0;
+	foreach (string path in Directory.EnumerateFiles(folder, "*.json"))
+	{
+		files++;
+		Envelope envelope = Codec.Read(File.ReadAllText(path));
+		string error = "";
+		try
+		{
+			Prepared prepared = Importer.Prepare(data, envelope);
+			if (prepared.Reset > 0) error = $"初期値に戻した設備 {prepared.Reset}";
+			foreach (BlueprintMachine entry in prepared.Blueprint.Machines)
+			{
+				machines++;
+				MachineData m = (MachineData)newMachine.Invoke(null, new object[] { entry, 0, 0, 2 })!;
+				MachineSettings s = entry.Settings;
+				if (s.AutoRecipe != 0 || s.IndustrialRecipeId != 0 || s.MatterRecipe > 0 && MatterRules.IsPrinter(m)) set++;
+				if (s.AutoRecipe != 0 && (!(bool)canCraft.Invoke(null, new object[] { m, s.AutoRecipe })! || (ItemKind)current.Invoke(null, new object[] { s.AutoRecipe })! != s.AutoRecipe)) error = $"組立機で作れない {s.AutoRecipe}";
+				if (MatterRules.IsPrinter(m) && s.MatterRecipe != 0 && !MatterRules.CanPrint(m, s.MatterRecipe)) error = $"印刷できない {s.MatterRecipe}";
+				if (s.Selected != 0 && Factory.FormerRecipe(m, s.Selected, s.PressIngot)?.OriginalId != s.IndustrialRecipeId) error = "成形機の形とレシピが違う";
+			}
+		}
+		catch (ShareException e)
+		{
+			error = e.Reason;
+		}
+		if (error.Length == 0) continue;
+		if (failed++ < 20) Console.WriteLine($"NG  {Path.GetFileName(path)} {envelope.Blueprint!.Name}: {error}");
+	}
+	Console.WriteLine($"設計図 {files} 件 / 設備 {machines} 台 (作るものあり {set} 台) / NG {failed} 件");
+	return failed == 0 && files > 0 ? 0 : 1;
+}
