@@ -270,6 +270,24 @@ internal static class ShareUi
 
 	// ---- ファイルを選ぶ画面 (OS のもの) ----
 
+	// 最後に使ったフォルダ。MOD のフォルダに置くと、マルチプレイの一致の判定が変わるので、ゲームのユーザーフォルダに置く
+	private const string SettingsPath = "user://blueprint-share.cfg";
+
+	private static string LastFolder()
+	{
+		using ConfigFile settings = new();
+		string folder = settings.Load(SettingsPath) == Error.Ok ? settings.GetValue("files", "folder", "").AsString() : "";
+		return Directory.Exists(folder) ? folder : OS.GetSystemDir(OS.SystemDir.Documents);
+	}
+
+	private static void RememberFolder(string path)
+	{
+		using ConfigFile settings = new();
+		settings.SetValue("files", "folder", Path.GetDirectoryName(path) ?? "");
+		// 覚えられなくても、次にドキュメントから開くだけなので知らせない
+		settings.Save(SettingsPath);
+	}
+
 	private static void Dialog(Game game, string title, string file, DisplayServer.FileDialogMode mode, Action<string> chosen)
 	{
 		if (!DisplayServer.HasFeature(DisplayServer.Feature.NativeDialogFile))
@@ -283,12 +301,13 @@ internal static class ShareUi
 			try
 			{
 				chosen(paths[0]);
+				RememberFolder(paths[0]);
 			}
 			catch (Exception error) when (error is IOException or UnauthorizedAccessException)
 			{
 				Notice(game, Texts.Error("file"));
 			}
 		});
-		DisplayServer.FileDialogShow(title, OS.GetSystemDir(OS.SystemDir.Documents), file, false, mode, new[] { $"*.json;{Texts.Filter}" }, callback);
+		DisplayServer.FileDialogShow(title, LastFolder(), file, false, mode, new[] { $"*.json;{Texts.Filter}" }, callback);
 	}
 }
