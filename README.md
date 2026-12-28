@@ -6,6 +6,8 @@
 | MOD | できること | 確認したゲームの版 |
 | --- | --- | --- |
 | [blueprint-share](mods/blueprint-share/README.md) | ブループリントツールの設計図を、文字列とファイルで書き出し・取り込みする | v1.0.5 |
+| [creative-mode](mods/creative-mode/README.md) | 選んだセーブデータで、アイテムの取り出し・自由飛行・破壊モード・研究の全解放などを使えるようにする | v1.0.5・v1.0.6 |
+| [save-copy](mods/save-copy/README.md) | セーブデータの編集画面に「コピー」ボタンを追加する | v1.0.5・v1.0.6 |
 | [terramachina-wiki-mod](mods/terramachina-wiki-mod/README.md) | 攻略サイトの「植物の圧搾量」で読み込むファイルを、ゲームから書き出す | v1.0.5 |
 
 MOD は、[MOD 管理ツール](manager/README.md)（Windows のアプリ）で入れられる。
@@ -32,8 +34,21 @@ MOD は、[MOD 管理ツール](manager/README.md)（Windows のアプリ）で�
    ```
 
    ```powershell
+   dotnet build mods/creative-mode -c Release
+   ```
+
+   ```powershell
+   dotnet build mods/save-copy -c Release
+   ```
+
+   ```powershell
    dotnet build mods/terramachina-wiki-mod -c Release
    ```
+
+   creative-mode と save-copy は、`shared/Mod.props`（共通のビルド設定）と `shared/loader`（MOD の入口）を使う。
+   新しい MOD もこれを使う。
+   同じ関数を 2 つの MOD がパッチすると、あとの MOD のパッチしか効かない。
+   パッチを足すときは、ほかの MOD が使っていない関数かを `mods` の中で検索して確かめる。
 
 3. 形式・検証・取り込みのテスト（ゲームの DLL を使う。画面は出ない）。
    後ろにセーブの `world-v8.json` を書くと、その中の設計図でも往復を確かめる（読むだけで、書き換えない）。
@@ -89,5 +104,5 @@ MOD は、[MOD 管理ツール](manager/README.md)（Windows のアプリ）で�
 ## ライセンス
 
 [MIT](LICENSE)。
-各 MOD に入っている Harmony も MIT で、ライセンス文は zip の `THIRD-PARTY.txt` にある。
+MOD に入っている Harmony も MIT で、ライセンス文は zip の `THIRD-PARTY.txt` にある。
 ゲームの名称・画像などの権利は、各権利者に帰属する。

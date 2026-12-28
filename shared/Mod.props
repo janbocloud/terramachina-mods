@@ -1,0 +1,25 @@
+<Project>
+  <!-- shared/loader を入口に使う MOD の共通の設定。MOD の csproj で AssemblyName を決め、これを読み込む -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>$(AssemblyName)</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <ModOutput>$(DistDir)\$([System.IO.Path]::GetFileName($(MSBuildProjectDirectory)))</ModOutput>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- ゲームの DLL は、ゲームに入っているものをそのまま使う。出力・配布物には入れない -->
+    <Reference Include="TerraMachina" HintPath="$(GameData)\TerraMachina.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(GameData)\GodotSharp.dll" Private="false" />
+    <!-- ゲームの関数をパッチしない MOD は、csproj で UseHarmony を false にする -->
+    <PackageReference Include="Lib.Harmony" Version="2.3.6" Condition="'$(UseHarmony)' != 'false'" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)loader\Loader.csproj" ReferenceOutputAssembly="false" OutputItemType="LoaderDll" />
+  </ItemGroup>
+  <Target Name="CopyMod" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath);$(ProjectDepsFilePath);@(LoaderDll);mod.json" DestinationFolder="$(ModOutput)" />
+    <Copy SourceFiles="$(OutDir)0Harmony.dll;THIRD-PARTY.txt" DestinationFolder="$(ModOutput)" Condition="'$(UseHarmony)' != 'false'" />
+  </Target>
+</Project>

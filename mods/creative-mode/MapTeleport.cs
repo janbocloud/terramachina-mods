@@ -1,0 +1,108 @@
+using System.Reflection;
+using Godot;
+using TerraMachina;
+using TerraMachina.Core;
+using Vector2 = Godot.Vector2;
+
+namespace CreativeMode;
+
+/// <summary>
+/// マップをダブルクリックした場所 (またはキーを押したときのマウスの場所) へ動く。
+/// マップのダブルクリックは、ゲームでは使われていない (左はドラッグで移動、右はピン)
+/// </summary>
+internal static class MapTeleport
+{
+	private static readonly Type CanvasType = Reflect.GameType("TerraMachina.TerrainMapCanvas");
+	private static readonly FieldInfo World = Reflect.Field(CanvasType, "world");
+	private static readonly FieldInfo Center = Reflect.Field(CanvasType, "center");
+	private static readonly FieldInfo Scale = Reflect.Field(CanvasType, "pixelsPerTile");
+	private static readonly FieldInfo Map = Reflect.Field(typeof(GameUi), "worldMap");
+	private static readonly FieldInfo MapCanvas = Reflect.Field(typeof(WorldMapUi), "canvas");
+	private static readonly FieldInfo Boarding = Reflect.Field(typeof(WorldMapUi), "boardingStationId");
+	private static readonly FieldInfo Teleporter = Reflect.Field(typeof(WorldMapUi), "teleporterSourceId");
+
+	private static Control? attached;
+	private static Label? hint;
+
+	public static void Update(TerraMachina.Game game)
+	{
+		if (!Entry.Usable || Map.GetValue(game.Ui) is not WorldMapUi map || MapCanvas.GetValue(map) is not Control canvas)
+		{
+			if (GodotObject.IsInstanceValid(hint)) hint!.Hide();
+			return;
+		}
+		if (canvas != attached)
+		{
+			attached = canvas;
+			canvas.GuiInput += input =>
+			{
+				if (Entry.Usable && input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true, DoubleClick: true } click) Entry.Try(Feature.Teleport, () => Teleport(game, map, canvas, click.Position));
+			};
+			hint = AddHint(map);
+		}
+		if (!map.IsVisibleInTree()) return;
+		// 資源統計などを開いているとき・テレポーターの行き先を選ぶときは出さない
+		hint!.Visible = canvas.Visible && !Choosing(map);
+		hint.Text = Texts.MapHint(Bindings.Label(game.Controls, Bindings.Teleport));
+	}
+
+	/// <summary>操作の案内。下の段はゲームの案内でいっぱいなので、右上の「×」の左に出す</summary>
+	private static Label AddHint(WorldMapUi map)
+	{
+		Label label = new()
+		{
+			Name = "CreativeTeleportHint", AnchorLeft = 1f, AnchorRight = 1f, OffsetLeft = -560f, OffsetRight = -96f, OffsetTop = 18f, OffsetBottom = 65f,
+			HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
+			MouseFilter = Control.MouseFilterEnum.Ignore, AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled,
+		};
+		label.AddThemeFontSizeOverride("font_size", 16);
+		label.AddThemeColorOverride("font_color", new Color("d4b580"));
+		map.AddChild(label);
+		return label;
+	}
+
+	public static void TeleportToMouse(TerraMachina.Game game)
+	{
+		if (Map.GetValue(game.Ui) is not WorldMapUi map || MapCanvas.GetValue(map) is not Control canvas) return;
+		Vector2 at = canvas.GetLocalMousePosition();
+		if (new Rect2(Vector2.Zero, canvas.Size).HasPoint(at)) Teleport(game, map, canvas, at);
+	}
+
+	/// <summary>テレポーターの行き先・駅を選ぶマップか</summary>
+	private static bool Choosing(WorldMapUi map) => (int)Boarding.GetValue(map)! >= 0 || (int)Teleporter.GetValue(map)! >= 0;
+
+	private static void Teleport(TerraMachina.Game game, WorldMapUi map, Control canvas, Vector2 at)
+	{
+		if (Choosing(map)) return;
+		PlayerData p = Entry.Player!;
+		if (World.GetValue(canvas) is not WorldData world || Entry.World != world) return;
+		if (p.MountedVehicle || p.Transferring || p.RailRide != null || !p.Active)
+		{
+			Entry.Notice(Texts.TeleportBusy);
+			return;
+		}
+		if (DungeonRules.IsDungeonWorld(world))
+		{
+			Entry.Notice(Texts.NotInDungeon);
+			return;
+		}
+		float scale = (float)Scale.GetValue(canvas)!;
+		if (scale <= 0f) return;
+		Vector2 tile = (Vector2)Center.GetValue(canvas)! + (at - canvas.Size / 2f) / scale;
+		if (tile.X < 0f || tile.Y < 0f || tile.X >= world.TerrainWidth || tile.Y >= world.TerrainHeight) return;
+		float x = tile.X * world.CellSize;
+		float y = tile.Y * world.CellSize;
+		// 岩の中なら、テレポーターと同じく近くの空いている場所へずらす
+		if (TeleporterRules.TryNearbyClearPosition(world, x, y, out float clearX, out float clearY)) (x, y) = (clearX, clearY);
+		else if (!State.FreeFlight)
+		{
+			Entry.Notice(Texts.TeleportBlocked);
+			return;
+		}
+		p.X = Math.Clamp(x, 12f, world.TerrainWidth * world.CellSize - 12f);
+		p.Y = Math.Clamp(y, 14f, world.TerrainHeight * world.CellSize - 14f);
+		p.Vx = p.Vy = 0f;
+		p.OnGround = false;
+		game.Sounds.Play("gate");
+	}
+}
