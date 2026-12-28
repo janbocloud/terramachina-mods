@@ -1,4 +1,4 @@
-# terramachina-wiki（TerraMachina Wiki MOD）
+# terramachina-wiki-mod（TerraMachina Wiki MOD）
 
 攻略サイト「Terra Machina Wiki」で使うデータを、ゲームから書き出す MOD。
 今できるのは、サイトのツール「植物の圧搾量」で読み込むファイルの書き出しだけ。
@@ -27,7 +27,7 @@
 
 [MOD 管理ツール](https://github.com/janbocloud/terramachina-mods/blob/main/manager/README.md)で入れるか、次のように手で置く。
 
-1. `terramachina-wiki` フォルダを `%APPDATA%\Godot\app_userdata\TerraMachina\mods` に置く。
+1. `terramachina-wiki-mod` フォルダを `%APPDATA%\Godot\app_userdata\TerraMachina\mods` に置く。
 2. ゲームを起動し直す。
 
 やめるときは、フォルダを消して起動し直す。

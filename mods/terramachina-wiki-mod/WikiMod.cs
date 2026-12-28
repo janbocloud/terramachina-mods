@@ -44,7 +44,7 @@ public static class WikiMod
 		}
 		catch (Exception error)
 		{
-			GD.PushWarning($"[terramachina-wiki] {part}: {error}");
+			GD.PushWarning($"[terramachina-wiki-mod] {part}: {error}");
 		}
 	}
 

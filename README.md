@@ -6,7 +6,7 @@
 | MOD | できること | 確認したゲームの版 |
 | --- | --- | --- |
 | [blueprint-share](mods/blueprint-share/README.md) | ブループリントツールの設計図を、文字列とファイルで書き出し・取り込みする | v1.0.5 |
-| [terramachina-wiki](mods/terramachina-wiki/README.md) | 攻略サイトの「植物の圧搾量」で読み込むファイルを、ゲームから書き出す | v1.0.5 |
+| [terramachina-wiki-mod](mods/terramachina-wiki-mod/README.md) | 攻略サイトの「植物の圧搾量」で読み込むファイルを、ゲームから書き出す | v1.0.5 |
 
 MOD は、[MOD 管理ツール](manager/README.md)（Windows のアプリ）で入れられる。
 ダウンロードは [Releases](https://github.com/janbocloud/terramachina-mods/releases) から。
@@ -32,7 +32,7 @@ MOD は、[MOD 管理ツール](manager/README.md)（Windows のアプリ）で�
    ```
 
    ```powershell
-   dotnet build mods/terramachina-wiki -c Release
+   dotnet build mods/terramachina-wiki-mod -c Release
    ```
 
 3. 形式・検証・取り込みのテスト（ゲームの DLL を使う。画面は出ない）。
@@ -48,11 +48,11 @@ MOD は、[MOD 管理ツール](manager/README.md)（Windows のアプリ）で�
    dotnet run --project tests/blueprint-share -c Release -- --planner フォルダ
    ```
 
-   `terramachina-wiki` のテスト。
+   `terramachina-wiki-mod` のテスト。
    後ろに `--site` とサイトの `codex.json` を書くと、品種とスラッグの対応がサイトと同じかも確かめる。
 
    ```powershell
-   dotnet run --project tests/terramachina-wiki -c Release
+   dotnet run --project tests/terramachina-wiki-mod -c Release
    ```
 
 4. MOD 管理ツールのビルドとテスト（ゲーム本体は不要。一時フォルダだけを使う）。

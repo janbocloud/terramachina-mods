@@ -10,7 +10,7 @@
     <Version>1.0.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-    <ModOutput>$(DistDir)\terramachina-wiki</ModOutput>
+    <ModOutput>$(DistDir)\terramachina-wiki-mod</ModOutput>
   </PropertyGroup>
   <ItemGroup>
     <!-- ゲームの DLL は、ゲームに入っているものをそのまま使う。出力・配布物には入れない -->

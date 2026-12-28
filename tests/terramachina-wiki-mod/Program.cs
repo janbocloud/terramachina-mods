@@ -9,7 +9,7 @@ void Check(string name, bool ok)
 	if (!ok) failed++;
 }
 
-string folder = Path.Combine(Path.GetTempPath(), "terramachina-wiki-test-" + Guid.NewGuid().ToString("N"));
+string folder = Path.Combine(Path.GetTempPath(), "terramachina-wiki-mod-test-" + Guid.NewGuid().ToString("N"));
 string file = Path.Combine(folder, PlantTargets.FileName);
 try
 {
