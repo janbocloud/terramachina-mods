@@ -4,7 +4,6 @@ namespace CreativeMode;
 internal static class State
 {
 	public static bool Invincible;
-	public static bool FastCharge;
 	public static bool InfiniteHover;
 	public static bool FreeFlight;
 	public static bool FreeCamera;
@@ -14,9 +13,6 @@ internal static class State
 
 	/// <summary>メニューを開いている間はプレイヤーを止める (検索欄に打った WASD で動かないように)</summary>
 	public static bool MenuOpen;
-
-	/// <summary>個人電力の回復の倍率 (ゲームの通常の回復は 60 秒で満タン)</summary>
-	public const float ChargeMultiplier = 10f;
 
 	/// <summary>自由飛行の速さ (px/秒)。Shift で 3 倍。移動速度の倍率もかかる</summary>
 	public const float FlightSpeed = 400f;
@@ -36,7 +32,7 @@ internal static class State
 
 	public static void Reset()
 	{
-		Invincible = FastCharge = InfiniteHover = FreeFlight = FreeCamera = InfinitePower = InfinitePlacement = ResearchControl = false;
+		Invincible = InfiniteHover = FreeFlight = FreeCamera = InfinitePower = InfinitePlacement = ResearchControl = false;
 		MoveIndex = NormalMove;
 	}
 
@@ -45,7 +41,7 @@ internal static class State
 	{
 		switch (feature)
 		{
-			case Feature.Step: FastCharge = InfiniteHover = FreeFlight = FreeCamera = false; MoveIndex = NormalMove; break;
+			case Feature.Step: InfiniteHover = FreeFlight = FreeCamera = false; MoveIndex = NormalMove; break;
 			case Feature.Invincible: Invincible = false; break;
 			case Feature.Camera: FreeCamera = false; break;
 			case Feature.Power: InfinitePower = false; break;
@@ -69,6 +65,6 @@ internal static class Feature
 	public const string Teleport = "teleport";
 	public const string Demolition = "demolition";
 	public const string Nodes = "nodes";
-	/// <summary>StepPlayer のパッチ。回復・ホバー・自由飛行・移動速度・フリーカメラが使う</summary>
+	/// <summary>StepPlayer のパッチ。ホバー・自由飛行・移動速度・フリーカメラが使う</summary>
 	public const string Step = "step";
 }

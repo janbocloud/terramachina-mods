@@ -23,7 +23,6 @@ internal static class Texts
 	// メニュー
 	public static string MenuHeading(string key) => T($"クリエイティブメニュー　（{Key(key)} / Esc で閉じる）", $"Creative menu  ({Key(key)} / Esc to close)");
 	public static string Invincible => T("無敵", "Invincible");
-	public static string FastCharge(float times) => T($"個人電力の回復が速い（×{times:0}）", $"Fast personal recharge (×{times:0})");
 	public static string InfiniteHover => T("連続ホバー", "Endless hover");
 	public static string FreeFlight => T("自由飛行", "Free flight");
 	public static string FreeCamera => T("フリーカメラ", "Free camera");

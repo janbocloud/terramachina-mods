@@ -29,7 +29,7 @@
                  {
                      "id":  "creative.mode",
                      "folder":  "creative-mode",
-                     "version":  "1.0.0",
+                     "version":  "1.1.0",
                      "game":  [
                                   "v1.0.6"
                               ],
@@ -43,8 +43,8 @@
                                          "en":  "Adds a creative menu to the saves you choose: take out any item, fly freely, demolish areas, unlock all research and more. Achievements are disabled in those saves."
                                      },
                      "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/creative-mode",
-                     "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/creative-mode-1.0.0/creative-mode-1.0.0.zip",
-                     "sha256":  "8f83b75ee02ecd1f1294b8b61f8c1bbf29330791a55db3644dd753f025921acf"
+                     "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/creative-mode-1.1.0/creative-mode-1.1.0.zip",
+                     "sha256":  "6b61b8c3d0f4b974ef4d530ebea5aa3cb9736b697ec39c5d373df85e94fca547"
                  },
                  {
                      "id":  "save.copy",

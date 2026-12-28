@@ -211,7 +211,6 @@ internal static class Patches
 			float extra = p.Vx * dt * (State.MoveMultiplier - 1f);
 			if (Math.Abs(extra) > 0.0001f) move(p, worlds[p.World], extra, 0f, p.OnGround);
 		}
-		if (State.FastCharge) p.Energy = Math.Min(p.Capacity, p.Energy + p.Capacity / 60f * (State.ChargeMultiplier - 1f) * dt);
 		if (State.InfiniteHover) p.JetFlightUsedSeconds = 0f;
 	}
 

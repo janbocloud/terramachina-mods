@@ -57,7 +57,6 @@ internal sealed class CreativeMenu
 		// ---- 左：機能 ----
 		VBoxContainer left = Column(columns, LeftWidth, 2);
 		Toggle(left, () => Texts.Invincible, Texts.InvincibleTip, () => State.Invincible, v => State.Invincible = v, Feature.Invincible);
-		Toggle(left, () => Texts.FastCharge(State.ChargeMultiplier), "", () => State.FastCharge, v => State.FastCharge = v, Feature.Step);
 		Toggle(left, () => Texts.InfiniteHover, "", () => State.InfiniteHover, v => State.InfiniteHover = v, Feature.Step);
 		Toggle(left, () => Texts.FreeFlight, Texts.FlightTip, () => State.FreeFlight, v => State.FreeFlight = v, Feature.Step);
 		Toggle(left, () => Texts.FreeCamera, Texts.CameraTip, () => State.FreeCamera, v => State.FreeCamera = v, Feature.Step, Feature.Camera);
