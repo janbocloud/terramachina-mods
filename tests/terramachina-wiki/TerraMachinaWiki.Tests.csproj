@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 使い方は README。セーブや設定は書き換えない (一時フォルダだけを使う) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\mods\terramachina-wiki\TerraMachinaWiki.csproj" />
+    <Reference Include="TerraMachina" HintPath="$(GameData)\TerraMachina.dll" />
+    <Reference Include="GodotSharp" HintPath="$(GameData)\GodotSharp.dll" />
+  </ItemGroup>
+</Project>

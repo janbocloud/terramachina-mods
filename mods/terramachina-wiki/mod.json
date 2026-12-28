@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "terramachina.wiki",
+  "version": "1.0.0",
+  "assembly": "TerraMachinaWiki.dll",
+  "entryType": "TerraMachinaWiki.Boot"
+}
