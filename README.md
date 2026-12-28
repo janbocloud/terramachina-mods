@@ -6,8 +6,8 @@
 | MOD | できること | 確認したゲームの版 |
 | --- | --- | --- |
 | [blueprint-share](mods/blueprint-share/README.md) | ブループリントツールの設計図を、文字列とファイルで書き出し・取り込みする | v1.0.5 |
-| [creative-mode](mods/creative-mode/README.md) | 選んだセーブデータで、アイテムの取り出し・自由飛行・破壊モード・研究の全解放などを使えるようにする | v1.0.5・v1.0.6 |
-| [save-copy](mods/save-copy/README.md) | セーブデータの編集画面に「コピー」ボタンを追加する | v1.0.5・v1.0.6 |
+| [creative-mode](mods/creative-mode/README.md) | 選んだセーブデータで、アイテムの取り出し・自由飛行・破壊モード・研究の全解放などを使えるようにする | v1.0.6 |
+| [save-copy](mods/save-copy/README.md) | セーブデータの編集画面に「コピー」ボタンを追加する | v1.0.6 |
 | [terramachina-wiki-mod](mods/terramachina-wiki-mod/README.md) | 攻略サイトの「植物の圧搾量」で読み込むファイルを、ゲームから書き出す | v1.0.5 |
 
 MOD は、[MOD 管理ツール](manager/README.md)（Windows のアプリ）で入れられる。

@@ -1,8 +1,8 @@
 {
     "schemaVersion":  1,
     "manager":  {
-                    "version":  "1.0.0",
-                    "page":  "https://github.com/janbocloud/terramachina-mods/releases/tag/manager-1.0.0"
+                    "version":  "1.1.0",
+                    "page":  "https://github.com/janbocloud/terramachina-mods/releases/tag/manager-1.1.0"
                 },
     "mods":  [
                  {
@@ -24,6 +24,46 @@
                      "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/blueprint-share",
                      "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/blueprint-share-1.0.0/blueprint-share-1.0.0.zip",
                      "sha256":  "c130dd6fdafa0710fa5a1a819aae6580660a67f6e7329a7a89f57145670634d8"
+                 },
+                 {
+                     "id":  "creative.mode",
+                     "folder":  "creative-mode",
+                     "version":  "1.0.0",
+                     "game":  [
+                                  "v1.0.6"
+                              ],
+                     "saveSafe":  true,
+                     "name":  {
+                                  "ja":  "クリエイティブモード",
+                                  "en":  "Creative Mode"
+                              },
+                     "description":  {
+                                         "ja":  "選んだセーブデータで、アイテムの取り出し・自由飛行・破壊モード・研究の全解放などができる「クリエイティブメニュー」を使えるようにします。そのセーブデータでは実績が解除されません。",
+                                         "en":  "Adds a creative menu to the saves you choose: take out any item, fly freely, demolish areas, unlock all research and more. Achievements are disabled in those saves."
+                                     },
+                     "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/creative-mode",
+                     "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/creative-mode-1.0.0/creative-mode-1.0.0.zip",
+                     "sha256":  "8f83b75ee02ecd1f1294b8b61f8c1bbf29330791a55db3644dd753f025921acf"
+                 },
+                 {
+                     "id":  "save.copy",
+                     "folder":  "save-copy",
+                     "version":  "1.0.0",
+                     "game":  [
+                                  "v1.0.6"
+                              ],
+                     "saveSafe":  true,
+                     "name":  {
+                                  "ja":  "セーブコピー",
+                                  "en":  "Save Copy"
+                              },
+                     "description":  {
+                                         "ja":  "セーブデータの編集画面に「コピー」ボタンを追加します。名前に「_copy」を付けた、同じ中身のセーブデータを作ります。",
+                                         "en":  "Adds a Copy button to the save editing screen. It duplicates the save and adds \"_copy\" to its name."
+                                     },
+                     "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/save-copy",
+                     "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/save-copy-1.0.0/save-copy-1.0.0.zip",
+                     "sha256":  "d941b54874670fa1bee47d7ad9d49c7d0cd4c2bf7f2f806ea23e537e7cb5f15f"
                  },
                  {
                      "id":  "terramachina.wiki",

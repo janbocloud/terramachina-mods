@@ -4,6 +4,6 @@
     "ja": "選んだセーブデータで、アイテムの取り出し・自由飛行・破壊モード・研究の全解放などができる「クリエイティブメニュー」を使えるようにします。そのセーブデータでは実績が解除されません。",
     "en": "Adds a creative menu to the saves you choose: take out any item, fly freely, demolish areas, unlock all research and more. Achievements are disabled in those saves."
   },
-  "game": ["v1.0.5", "v1.0.6"],
+  "game": ["v1.0.6"],
   "saveSafe": true
 }
