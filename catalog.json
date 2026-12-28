@@ -34,16 +34,16 @@
                               ],
                      "saveSafe":  true,
                      "name":  {
-                                  "ja":  "TerraMachina Wiki",
-                                  "en":  "TerraMachina Wiki"
+                                  "ja":  "TerraMachina Wiki MOD",
+                                  "en":  "TerraMachina Wiki MOD"
                               },
                      "description":  {
-                                         "ja":  "攻略サイト「TerraMachina Wiki」で使うデータを、ゲームから書き出します。お気に入りの植物を右クリックで選び、「植物の圧搾量」で読み込めるファイルにします。",
-                                         "en":  "Exports data for the TerraMachina Wiki. Right-click a plant\u0027s favorite star to pick it, then save a file for the wiki\u0027s Plant Pressing Yields tool."
+                                         "ja":  "攻略サイト「Terra Machina Wiki」で使うデータを、ゲームから書き出します。お気に入りの植物を右クリックで選び、「植物の圧搾量」で読み込めるファイルにします。",
+                                         "en":  "Exports data for the Terra Machina Wiki. Right-click a plant\u0027s favorite star to pick it, then save a file for the wiki\u0027s Plant Pressing Yields tool."
                                      },
                      "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/terramachina-wiki",
                      "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/terramachina-wiki-1.0.0/terramachina-wiki-1.0.0.zip",
-                     "sha256":  "e12eac7d50cba22e7d1e4b0012b059ae222dd968b3b33eaf31ecb337be99dfe2"
+                     "sha256":  "0af3fc65a7725a03f1cca274a1cfa0c9395906d569cc0f1ef8d2c4921a0fe4e8"
                  }
              ]
 }

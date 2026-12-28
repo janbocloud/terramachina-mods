@@ -1,4 +1,4 @@
-# terramachina-wiki（TerraMachina Wiki）
+# terramachina-wiki（TerraMachina Wiki MOD）
 
 攻略サイト「Terra Machina Wiki」で使うデータを、ゲームから書き出す MOD。
 今できるのは、サイトのツール「植物の圧搾量」で読み込むファイルの書き出しだけ。
