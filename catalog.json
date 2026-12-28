@@ -67,6 +67,26 @@
                      "sha256":  "d941b54874670fa1bee47d7ad9d49c7d0cd4c2bf7f2f806ea23e537e7cb5f15f"
                  },
                  {
+                     "id":  "slot.extension",
+                     "folder":  "slot-extension",
+                     "version":  "1.0.0",
+                     "game":  [
+                                  "v1.0.6"
+                              ],
+                     "saveSafe":  true,
+                     "name":  {
+                                  "ja":  "スロット拡張",
+                                  "en":  "Slot Extension"
+                              },
+                     "description":  {
+                                         "ja":  "スロット 1～10 をページで切り替えて、持ち物の 60 マスすべてを、持ち物の画面を開かずに使えるようにします。",
+                                         "en":  "Switch hotbar pages to use all 60 inventory slots without opening the inventory."
+                                     },
+                     "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/slot-extension",
+                     "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/slot-extension-1.0.0/slot-extension-1.0.0.zip",
+                     "sha256":  "51ec81d9686977e23f738cc59323fa09b8a40d8afaae0c8052eacb5fc0953ec3"
+                 },
+                 {
                      "id":  "terramachina.wiki",
                      "folder":  "terramachina-wiki-mod",
                      "version":  "1.0.0",
