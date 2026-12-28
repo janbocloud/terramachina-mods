@@ -479,7 +479,7 @@ namespace ModManager
 		private void Play(object sender, RoutedEventArgs e)
 		{
 			if (!Open(SteamLink)) return;
-			Say("Teal", () => Texts.Get("Launched"));
+			Say("Teal", null);
 			Render();
 		}
 

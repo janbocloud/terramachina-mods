@@ -103,7 +103,6 @@ namespace ModManager
 			["DoneOn"] = ("{0} を有効にしました。", "Turned on {0}."),
 			["DoneOff"] = ("{0} を無効にしました。", "Turned off {0}."),
 			["DoneRemove"] = ("{0} を削除しました（ごみ箱に入っています）。", "Removed {0} (it is in the Recycle Bin)."),
-			["Launched"] = ("Steam にゲームの起動を頼みました。", "Asked Steam to start the game."),
 			["Cancel"] = ("やめる", "Cancel"),
 			["AskManual"] = ("{0} {1} を追加しますか？", "Add {0} {1}?"),
 			["AskManualText"] = ("MOD は、PC で動くプログラムです。\nこのツールでは安全かどうかを確認できないので、信頼できる人が作ったものだけを追加してください。", "A MOD is a program that runs on your PC.\nThis tool cannot tell whether it is safe. Only add MODs from people you trust."),
