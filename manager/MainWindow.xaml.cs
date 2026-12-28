@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.VisualBasic.FileIO;
@@ -26,6 +27,8 @@ namespace ModManager
 		private Func<string>? notice;
 		private string noticeBrush = "Teal";
 		private bool busy, running;
+		private string reportTarget = "";
+		private List<InstalledMod> reportMods = new List<InstalledMod>();
 		private TaskCompletionSource<bool>? answer;
 
 		public MainWindow(string mods, string data, string repository, string? catalogFolder, string? language, string? steam)
@@ -34,7 +37,7 @@ namespace ModManager
 			language ??= Try(() => File.Exists(languageFile) ? File.ReadAllText(languageFile).Trim() : null);
 			Texts.Use(language);
 			InitializeComponent();
-			// ここで選んでも PickLanguage は何もしない (設定の画面を開いているときだけ記録する)
+			// ここで選んでも PickLanguage は何もしない (メニューを開いているときだけ記録する)
 			(language == "ja" ? LanguageJa : language == "en" ? LanguageEn : LanguageAuto).IsChecked = true;
 			Logo.Source = SteamLogo.Load(steam);
 			bool logo = Logo.Source != null;
@@ -87,7 +90,7 @@ namespace ModManager
 			Heading.Text = Title = Texts.Get("Heading");
 			Subheading.Text = Texts.Get(Logo.Source != null ? "SubheadingLogo" : "Subheading");
 			System.Windows.Automation.AutomationProperties.SetName(Logo, Texts.Get("Heading"));
-			SettingsButton.Content = SettingsTitle.Text = Texts.Get("Settings");
+			MenuButton.Content = MenuTitle.Text = Texts.Get("Menu");
 			PlayButton.Content = Texts.Get("Play");
 			PlayButton.IsEnabled = !running;
 			RefreshButton.Content = Texts.Get("Refresh");
@@ -118,20 +121,55 @@ namespace ModManager
 			Empty.Visibility = cards.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 		}
 
-		private void RenderSettings()
+		private void RenderMenu()
 		{
 			BackButton.Content = Texts.Get("Back");
+			SettingsTab.Content = Texts.Get("Settings");
+			HelpTab.Content = Texts.Get("HelpTitle");
+			ReportTab.Content = Texts.Get("ReportTitle");
+			LinkTab.Content = Texts.Get("LinkTitle");
+			CreditTab.Content = Texts.Get("CreditTitle");
+			PanelTitle.Text = (string)MenuTabs.Children.OfType<RadioButton>().First(t => t.IsChecked == true).Content;
+
 			LanguageTitle.Text = Texts.Get("LanguageTitle");
 			LanguageAuto.Content = Texts.Get("LanguageAuto");
-			HelpTitle.Text = Texts.Get("HelpTitle");
-			Help.ItemsSource = new[] { "HelpInstall", "HelpSwitch", "HelpRemove", "HelpZip", "HelpGame", "HelpMulti" }.Select(k => new KeyValuePair<string, string>(Texts.Get(k + "Name"), Texts.Get(k))).ToList();
-			LinkTitle.Text = Texts.Get("LinkTitle");
+			HelpPanel.ItemsSource = new[] { "HelpInstall", "HelpSwitch", "HelpRemove", "HelpZip", "HelpGame", "HelpMulti" }.Select(k => new KeyValuePair<string, string>(Texts.Get(k + "Name"), Texts.Get(k))).ToList();
+			RenderReport();
 			WikiButton.Content = Texts.Get("Wiki");
 			WikiText.Text = Texts.Get("WikiText");
 			SourceButton.Content = Texts.Get("Source");
 			SourceButton.Visibility = source.Page.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-			CreditTitle.Text = Texts.Get("CreditTitle");
 			CreditText.Text = Texts.Get("Credit", ManagerVersion());
+		}
+
+		// 選べるのは、この管理ツールと、配布の一覧にあって入っている MOD だけ (ほかの人の MOD の報告は受けられないため)
+		private void RenderReport()
+		{
+			// 公開先が決まっていないビルドには、報告先もない
+			ReportTab.Visibility = source.Page.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+			ReportText.Text = Texts.Get("ReportText");
+			ReportTargetTitle.Text = Texts.Get("ReportTarget");
+			ReportInfoTitle.Text = Texts.Get("ReportInfo");
+			ReportButton.Content = Texts.Get("ReportOpen");
+			IssuesButton.Content = Texts.Get("ReportList");
+			ReportNote.Text = Texts.Get("ReportNote");
+
+			reportMods = Try(store.List) ?? new List<InstalledMod>();
+			var targets = new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>(Texts.Get("Heading"), "manager " + ManagerVersion()) };
+			foreach (CatalogMod mod in catalog?.Mods ?? new List<CatalogMod>())
+			{
+				InstalledMod? own = reportMods.FirstOrDefault(m => m.Id == mod.Id);
+				if (own != null) targets.Add(new KeyValuePair<string, string>(Texts.Pick(mod.Name), mod.Folder + " " + own.Version));
+			}
+			if (targets.All(t => t.Value != reportTarget)) reportTarget = targets[0].Value;
+			ReportTargets.Children.Clear();
+			foreach (KeyValuePair<string, string> target in targets)
+			{
+				var choice = new RadioButton { Style = (Style)FindResource("Choice"), GroupName = "Report", Content = target.Key, IsChecked = target.Value == reportTarget };
+				choice.Checked += (_, _) => reportTarget = target.Value;
+				ReportTargets.Children.Add(choice);
+			}
+			ReportInfo.Text = string.Join("\n", Report.Lines(ManagerVersion(), reportMods, Texts.Get));
 		}
 
 		private static string ManagerVersion() => Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
@@ -306,7 +344,7 @@ namespace ModManager
 		private void DropZip(object sender, DragEventArgs e)
 		{
 			if (busy || !(e.Data.GetData(DataFormats.FileDrop) is string[] files)) return;
-			ShowSettings(false);
+			ShowMenu(false);
 			if (files.Length != 1 || !files[0].EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
 			{
 				Say("Red", () => Texts.Get("OneZip"));
@@ -372,29 +410,39 @@ namespace ModManager
 			return await Ask(Texts.Get(title, card.Title), string.Join("\n", lines) + (needs.Length > 0 ? Texts.Get("NeededBy", string.Join(", ", needs)) : ""), Texts.Get(remove ? "Remove" : "TurnOff"));
 		}
 
-		private void ShowSettings(bool on)
+		private void ShowMenu(bool on)
 		{
-			SettingsPage.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+			MenuPage.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
 			Page.Visibility = on ? Visibility.Hidden : Visibility.Visible;
 		}
 
-		private void OpenSettings(object sender, RoutedEventArgs e)
+		private void OpenMenu(object sender, RoutedEventArgs e)
 		{
-			RenderSettings();
-			SettingsScroll.ScrollToTop();
-			ShowSettings(true);
-			BackButton.Focus();
+			SettingsTab.IsChecked = true;
+			RenderMenu();
+			ShowMenu(true);
+			SettingsTab.Focus();
 		}
 
-		private void CloseSettings(object sender, RoutedEventArgs e)
+		private void CloseMenu(object sender, RoutedEventArgs e)
 		{
-			ShowSettings(false);
-			SettingsButton.Focus();
+			ShowMenu(false);
+			MenuButton.Focus();
+		}
+
+		private void PickTab(object sender, RoutedEventArgs e)
+		{
+			// 画面を組み立てている間は、右の中身がまだない
+			if (!IsInitialized) return;
+			var tab = (RadioButton)sender;
+			foreach (FrameworkElement panel in MenuPanels.Children.OfType<FrameworkElement>().Where(p => p != PanelTitle)) panel.Visibility = panel == tab.Tag ? Visibility.Visible : Visibility.Collapsed;
+			PanelTitle.Text = (string)tab.Content;
+			MenuScroll.ScrollToTop();
 		}
 
 		private void PickLanguage(object sender, RoutedEventArgs e)
 		{
-			if (SettingsPage.Visibility != Visibility.Visible) return;
+			if (MenuPage.Visibility != Visibility.Visible) return;
 			string language = (string)((FrameworkElement)sender).Tag;
 			Texts.Use(language);
 			Try(() =>
@@ -404,12 +452,17 @@ namespace ModManager
 				return "";
 			});
 			Render();
-			RenderSettings();
+			RenderMenu();
 		}
 
 		private void OpenWiki(object sender, RoutedEventArgs e) => Open(Texts.Japanese ? WikiPage : WikiPage + "en/");
 
 		private void OpenSource(object sender, RoutedEventArgs e) => Open(source.Page);
+
+		// 送信はしない。書き込んだ状態の画面をブラウザーで開き、送るかどうかは利用者が決める
+		private void OpenReport(object sender, RoutedEventArgs e) => Open(Report.Url(source.Page, reportTarget, ManagerVersion(), reportMods, Texts.Get));
+
+		private void OpenIssues(object sender, RoutedEventArgs e) => Open(source.Page + "/issues");
 
 		private void OpenAuthor(object sender, RoutedEventArgs e) => Open(AuthorPage);
 

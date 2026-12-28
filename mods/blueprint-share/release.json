@@ -4,6 +4,6 @@
     "ja": "ブループリントツールの設計図を、文字列やファイルで書き出し・取り込みします。攻略サイトの「生産プランナー」ともやり取りできます。",
     "en": "Export and import Blueprint Tool blueprints as text or files. Also works with the wiki's Production Planner."
   },
-  "game": ["v1.0.5"],
+  "game": ["v1.0.5", "v1.0.6"],
   "saveSafe": true
 }

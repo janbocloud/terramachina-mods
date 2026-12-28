@@ -4,6 +4,6 @@
     "ja": "攻略サイト「Terra Machina Wiki」で使うデータを、ゲームから書き出します。お気に入りの植物を右クリックで選び、「植物の圧搾量」で読み込めるファイルにします。",
     "en": "Exports data for the Terra Machina Wiki. Right-click a plant's favorite star to pick it, then save a file for the wiki's Plant Pressing Yields tool."
   },
-  "game": ["v1.0.5"],
+  "game": ["v1.0.5", "v1.0.6"],
   "saveSafe": true
 }

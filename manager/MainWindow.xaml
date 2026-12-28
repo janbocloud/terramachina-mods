@@ -7,7 +7,7 @@
 
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-          <Button x:Name="SettingsButton" Style="{StaticResource Quiet}" Padding="18,9" Margin="0,0,8,0" Click="OpenSettings"/>
+          <Button x:Name="MenuButton" Style="{StaticResource Quiet}" Padding="18,9" Margin="0,0,8,0" Click="OpenMenu"/>
           <Button x:Name="PlayButton" Style="{StaticResource Primary}" Padding="22,9" Click="Play"/>
         </StackPanel>
         <StackPanel>
@@ -69,42 +69,72 @@
       </DockPanel>
     </Grid>
 
-    <!-- 設定 -->
-    <Grid x:Name="SettingsPage" Margin="24,20,24,16" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+    <!-- メニュー: 左の見出しで選んだものを、右に出す -->
+    <Grid x:Name="MenuPage" Margin="24,20,24,16" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
-      <DockPanel>
-        <Button x:Name="BackButton" DockPanel.Dock="Right" IsCancel="True" Click="CloseSettings"/>
-        <TextBlock x:Name="SettingsTitle" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Strong}" VerticalAlignment="Center"/>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <DockPanel Grid.ColumnSpan="2">
+        <Button x:Name="BackButton" DockPanel.Dock="Right" IsCancel="True" Click="CloseMenu"/>
+        <TextBlock x:Name="MenuTitle" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Strong}" VerticalAlignment="Center"/>
       </DockPanel>
-      <ScrollViewer x:Name="SettingsScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,16,-12,0" Padding="0,0,12,0">
-        <StackPanel>
-          <TextBlock x:Name="LanguageTitle" Style="{StaticResource Section}" Margin="0,0,0,10"/>
-          <WrapPanel>
-            <RadioButton x:Name="LanguageAuto" Style="{StaticResource Choice}" GroupName="Language" Tag="" Checked="PickLanguage"/>
-            <RadioButton x:Name="LanguageJa" Style="{StaticResource Choice}" GroupName="Language" Tag="ja" Content="日本語" Checked="PickLanguage"/>
-            <RadioButton x:Name="LanguageEn" Style="{StaticResource Choice}" GroupName="Language" Tag="en" Content="English" Checked="PickLanguage"/>
-          </WrapPanel>
-          <TextBlock x:Name="HelpTitle" Style="{StaticResource Section}"/>
-          <ItemsControl x:Name="Help" Focusable="False">
+      <Border Grid.Row="1" Margin="0,16,0,0" BorderBrush="{StaticResource Border}" BorderThickness="0,0,1,0">
+        <StackPanel x:Name="MenuTabs">
+          <RadioButton x:Name="SettingsTab" Style="{StaticResource Tab}" GroupName="Menu" IsChecked="True" Tag="{Binding ElementName=SettingsPanel}" Checked="PickTab"/>
+          <RadioButton x:Name="HelpTab" Style="{StaticResource Tab}" GroupName="Menu" Tag="{Binding ElementName=HelpPanel}" Checked="PickTab"/>
+          <RadioButton x:Name="ReportTab" Style="{StaticResource Tab}" GroupName="Menu" Tag="{Binding ElementName=ReportPanel}" Checked="PickTab"/>
+          <RadioButton x:Name="LinkTab" Style="{StaticResource Tab}" GroupName="Menu" Tag="{Binding ElementName=LinkPanel}" Checked="PickTab"/>
+          <RadioButton x:Name="CreditTab" Style="{StaticResource Tab}" GroupName="Menu" Tag="{Binding ElementName=CreditPanel}" Checked="PickTab"/>
+        </StackPanel>
+      </Border>
+      <ScrollViewer x:Name="MenuScroll" Grid.Row="1" Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="24,16,-12,0" Padding="0,0,12,0" Focusable="False">
+        <StackPanel x:Name="MenuPanels">
+          <TextBlock x:Name="PanelTitle" Style="{StaticResource Section}" Margin="0,4,0,14"/>
+
+          <StackPanel x:Name="SettingsPanel">
+            <TextBlock x:Name="LanguageTitle" FontWeight="Bold" Foreground="{StaticResource Strong}" Margin="0,0,0,8"/>
+            <WrapPanel>
+              <RadioButton x:Name="LanguageAuto" Style="{StaticResource Choice}" GroupName="Language" Tag="" Checked="PickLanguage"/>
+              <RadioButton x:Name="LanguageJa" Style="{StaticResource Choice}" GroupName="Language" Tag="ja" Content="日本語" Checked="PickLanguage"/>
+              <RadioButton x:Name="LanguageEn" Style="{StaticResource Choice}" GroupName="Language" Tag="en" Content="English" Checked="PickLanguage"/>
+            </WrapPanel>
+          </StackPanel>
+
+          <ItemsControl x:Name="HelpPanel" Focusable="False" Visibility="Collapsed">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Grid Margin="0,0,0,12">
-                  <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                  <TextBlock Text="{Binding Key}" FontWeight="Bold" Foreground="{StaticResource Strong}" TextWrapping="Wrap" Margin="0,0,16,0"/>
-                  <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" LineHeight="21"/>
-                </Grid>
+                <StackPanel Margin="0,0,0,16">
+                  <TextBlock Text="{Binding Key}" FontWeight="Bold" Foreground="{StaticResource Strong}" TextWrapping="Wrap" Margin="0,0,0,2"/>
+                  <TextBlock Text="{Binding Value}" TextWrapping="Wrap" LineHeight="21"/>
+                </StackPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <TextBlock x:Name="LinkTitle" Style="{StaticResource Section}" Margin="0,12,0,10"/>
-          <WrapPanel>
-            <Button x:Name="WikiButton" Margin="0,0,8,8" Click="OpenWiki"/>
-            <Button x:Name="SourceButton" Margin="0,0,8,8" Click="OpenSource"/>
-          </WrapPanel>
-          <TextBlock x:Name="WikiText" Foreground="{StaticResource Muted}" FontSize="12.5" TextWrapping="Wrap"/>
-          <TextBlock x:Name="CreditTitle" Style="{StaticResource Section}"/>
-          <TextBlock x:Name="CreditText" TextWrapping="Wrap" LineHeight="22"/>
-          <Button x:Name="AuthorButton" Content="janbocloud.com" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="0,10,0,12" Click="OpenAuthor"/>
+
+          <StackPanel x:Name="ReportPanel" Visibility="Collapsed">
+            <TextBlock x:Name="ReportText" TextWrapping="Wrap" LineHeight="21"/>
+            <TextBlock x:Name="ReportTargetTitle" FontWeight="Bold" Foreground="{StaticResource Strong}" Margin="0,18,0,8"/>
+            <WrapPanel x:Name="ReportTargets"/>
+            <TextBlock x:Name="ReportInfoTitle" FontWeight="Bold" Foreground="{StaticResource Strong}" Margin="0,10,0,8"/>
+            <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="4" Padding="14,10">
+              <TextBlock x:Name="ReportInfo" TextWrapping="Wrap" LineHeight="21"/>
+            </Border>
+            <WrapPanel Margin="0,16,0,0">
+              <Button x:Name="ReportButton" Style="{StaticResource Primary}" Padding="22,9" Margin="0,0,8,8" Click="OpenReport"/>
+              <Button x:Name="IssuesButton" Style="{StaticResource Quiet}" Padding="18,9" Margin="0,0,8,8" Click="OpenIssues"/>
+            </WrapPanel>
+            <TextBlock x:Name="ReportNote" Foreground="{StaticResource Muted}" FontSize="12.5" TextWrapping="Wrap" LineHeight="19"/>
+          </StackPanel>
+
+          <StackPanel x:Name="LinkPanel" Visibility="Collapsed">
+            <Button x:Name="WikiButton" HorizontalAlignment="Left" Click="OpenWiki"/>
+            <TextBlock x:Name="WikiText" Foreground="{StaticResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="0,6,0,18"/>
+            <Button x:Name="SourceButton" HorizontalAlignment="Left" Click="OpenSource"/>
+          </StackPanel>
+
+          <StackPanel x:Name="CreditPanel" Visibility="Collapsed">
+            <TextBlock x:Name="CreditText" TextWrapping="Wrap" LineHeight="22"/>
+            <Button x:Name="AuthorButton" Content="janbocloud.com" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="0,10,0,12" Click="OpenAuthor"/>
+          </StackPanel>
         </StackPanel>
       </ScrollViewer>
     </Grid>

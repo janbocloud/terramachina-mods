@@ -41,6 +41,11 @@
 | `%APPDATA%\Godot\app_userdata\TerraMachina\saves\terramachina-wiki-plants.json` | 書き出し対象の記録（ゲームのお気に入りと同じ場所）。 |
 | `%APPDATA%\Godot\app_userdata\TerraMachina\terramachina-wiki.cfg` | 最後に保存したフォルダ。 |
 
+## バグ報告
+
+[Issues](https://github.com/janbocloud/terramachina-mods/issues) に書く。
+MOD 管理ツールの「メニュー」→「バグ報告」からも開ける。
+
 ## 決まり
 
 - マルチプレイでは、全員が同じ版の MOD を入れていないと参加できない（ゲームの決まり）。

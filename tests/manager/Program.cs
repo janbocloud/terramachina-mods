@@ -161,6 +161,14 @@ try
 		bool Read(string url) { File.WriteAllText(cache, List(Entry(hash, url))); return source.Cached() != null; }
 		Check("配布元の URL だけ", Read("https://github.com/o/r/releases/download/a/a.zip") && !Read("https://github.com/o/r2/a.zip") && !Read("http://github.com/o/r/a.zip") && !Read("https://example.com/o/r/a.zip") && !Read("https://github.com/o/r/../../x/a.zip") && !Read("file:///C:/a.zip"));
 	}
+	// バグ報告の下書き
+	string Words(string key, params object[] args) => key switch { "ReportMod" => string.Format("{0} {1} {2}", args), "ReportMore" => $"more{args[0]}", "ReportManager" => "manager " + args[0], _ => key };
+	InstalledMod Installed(string id, bool active = true) => new InstalledMod { Path = @"C:\Users\someone\mods\x", Id = id, Version = "1.0", Active = active };
+	string report = Uri.UnescapeDataString(Report.Url("https://github.com/o/r", "a-mod 1.0", "1.2.0", new[] { Installed("a&b#c 日本"), Installed("b", false) }, Words));
+	Check("報告の下書き", report == "https://github.com/o/r/issues/new?title=[a-mod 1.0] &body=ReportBody- manager 1.2.0\n- a&b#c 日本 1.0 On\n- b 1.0 Off\n");
+	Check("記号は URL を壊さない", new Uri(Report.Url("https://github.com/o/r", "a", "1", new[] { Installed("a&b#c") }, Words)) is { Fragment: "" } safe && safe.Query.Count(c => c == '&') == 1);
+	string many = Report.Url("https://github.com/o/r", "a", "1", Enumerable.Range(0, 500).Select(n => Installed("長い名前の MOD" + n)).ToList(), Words);
+	Check("MOD が多いときも、長すぎない", many.Length <= 7000 && Uri.UnescapeDataString(many).Contains("- more"));
 	using (var source = new Source("", cache)) Check("配布元が未設定", Reason(() => source.Load().GetAwaiter().GetResult()) == "NoSource");
 }
 finally

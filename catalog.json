@@ -1,8 +1,8 @@
 {
     "schemaVersion":  1,
     "manager":  {
-                    "version":  "1.1.0",
-                    "page":  "https://github.com/janbocloud/terramachina-mods/releases/tag/manager-1.1.0"
+                    "version":  "1.2.0",
+                    "page":  "https://github.com/janbocloud/terramachina-mods/releases/tag/manager-1.2.0"
                 },
     "mods":  [
                  {
@@ -10,7 +10,8 @@
                      "folder":  "blueprint-share",
                      "version":  "1.0.0",
                      "game":  [
-                                  "v1.0.5"
+                                  "v1.0.5",
+                                  "v1.0.6"
                               ],
                      "saveSafe":  true,
                      "name":  {
@@ -58,8 +59,8 @@
                                   "en":  "Save Copy"
                               },
                      "description":  {
-                                         "ja":  "セーブデータの編集画面に「コピー」ボタンを追加します。名前に「_copy」を付けた、同じ中身のセーブデータを作ります。",
-                                         "en":  "Adds a Copy button to the save editing screen. It duplicates the save and adds \"_copy\" to its name."
+                                         "ja":  "セーブデータをコピーできるようにします。元のデータを残したまま、同じ中身のセーブデータを作れます。",
+                                         "en":  "Lets you copy your saves. Makes an identical save and leaves the original as it is."
                                      },
                      "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/save-copy",
                      "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/save-copy-1.0.0/save-copy-1.0.0.zip",
@@ -70,7 +71,8 @@
                      "folder":  "terramachina-wiki-mod",
                      "version":  "1.0.0",
                      "game":  [
-                                  "v1.0.5"
+                                  "v1.0.5",
+                                  "v1.0.6"
                               ],
                      "saveSafe":  true,
                      "name":  {

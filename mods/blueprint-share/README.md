@@ -31,6 +31,11 @@
 取り込んだ設計図は、そのまま残る。
 フォルダの記録は `%APPDATA%\Godot\app_userdata\TerraMachina\blueprint-share.cfg` に残るので、不要なら消してよい。
 
+## バグ報告
+
+[Issues](https://github.com/janbocloud/terramachina-mods/issues) に書く。
+MOD 管理ツールの「メニュー」→「バグ報告」からも開ける。
+
 ## 決まり
 
 - マルチプレイでは、全員が同じ版の MOD を入れていないと参加できない（ゲームの決まり）。
