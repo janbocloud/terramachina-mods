@@ -1,8 +1,8 @@
 {
     "schemaVersion":  1,
     "manager":  {
-                    "version":  "1.2.0",
-                    "page":  "https://github.com/janbocloud/terramachina-mods/releases/tag/manager-1.2.0"
+                    "version":  "1.2.1",
+                    "page":  "https://github.com/janbocloud/terramachina-mods/releases/tag/manager-1.2.1"
                 },
     "mods":  [
                  {
