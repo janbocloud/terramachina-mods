@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
+    <!-- ゲームの DLL (TerraMachina*.dll) と紛れない名前にする。tools/release.ps1 は、その名前のファイルがあると配布を止める -->
+    <AssemblyName>WikiExport</AssemblyName>
+    <RootNamespace>TerraMachinaWiki</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>

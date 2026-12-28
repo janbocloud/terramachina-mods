@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "id": "terramachina.wiki",
   "version": "1.0.0",
-  "assembly": "TerraMachinaWiki.dll",
+  "assembly": "WikiExport.dll",
   "entryType": "TerraMachinaWiki.Boot"
 }
