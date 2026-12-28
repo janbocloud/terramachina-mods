@@ -134,7 +134,7 @@ internal static class CreativeNodes
 	}
 
 	/// <summary>
-	/// 選べる成分。鉱脈は、倉庫にあるか一度でも手に入れた原鉱と、そのディメンションの固体の資源。
+	/// 選べる成分。鉱脈は、倉庫にあるか一度でも手に入れた原鉱と、そのディメンションの固体の資源。汚染地では岩石も選べる。
 	/// 間欠泉は、ゲームがそのディメンションで認めている流体だけ (種類が少ないので、持っていなくても選べる)
 	/// </summary>
 	public static List<Choice> Choices(SessionData data, WorldData world, ResourceNodeKind kind, bool all = false)
@@ -155,8 +155,15 @@ internal static class CreativeNodes
 		// 雪は、ゲームが読み込むときに氷へ直すので出さない
 		IEnumerable<int> solids = world.Biome == 0 ? [(int)SteamGeneration.CoalMaterial] : biome.Where(id => !IndustrialIdentity.IsFluid(id) && !(world.Biome == 1 && id == DimensionBiomeRules.ResourceId(world, "Snow")));
 		result.AddRange(solids.Distinct().Where(id => result.All(c => (int)c.Material != id)).Select(id => new Choice((Material)id, ores[0].Id, id)).Where(c => Known(c.Material)).ToArray());
+		// ゲームが岩石の大鉱脈を認めるのは汚染地だけ。「残渣」は精錬で出るもので、鉱脈には無い
+		if (world.Biome == (int)DimensionBiome.Contaminated) result.AddRange(data.Profiles.Values.Where(p => !p.Ore && p.SourceProfileId == 0 && p.Valid()).OrderBy(p => p.Id).Select(p => new Choice(Catalog.Raw(p.Id), p.Id, 0)).Where(c => Known(c.Material)));
 		return result;
 	}
+
+	/// <summary>岩石の大鉱脈は、基礎産出量がほかの 100 倍 (ゲームの決まり。合わないと検査に通らない)</summary>
+	private const int RockRate = 100;
+
+	private static bool IsRock(SessionData data, ResourceNodeData node) => node.Kind == ResourceNodeKind.Ore && data.Profiles.TryGetValue(node.ProfileId, out ResourceProfile? profile) && !profile.Ore;
 
 	public static bool HasCollector(WorldData world, ResourceNodeData node) => world.Machines.Any(m => m.ResourceNodeId == node.Id);
 
@@ -164,10 +171,15 @@ internal static class CreativeNodes
 	{
 		if (HasCollector(world, node)) return false;
 		Choice before = new(node.OutputMaterial, node.ProfileId, node.BiomeResourceId);
+		int rate = node.BaseRateThousandthsPerMinute;
+		bool rock = IsRock(data, node);
 		choice.Apply(node);
+		// 分析施設で上げた分は、成分を変えても残す
+		if (rock != IsRock(data, node)) node.BaseRateThousandthsPerMinute = rock ? rate / RockRate : rate * RockRate;
 		if (!ResourceNodeRules.Validate(data))
 		{
 			before.Apply(node);
+			node.BaseRateThousandthsPerMinute = rate;
 			return false;
 		}
 		Mark(world, node, Chosen);

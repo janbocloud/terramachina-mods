@@ -87,6 +87,8 @@ internal static class NodePicker
 			list.SetItemTooltip(index, ore ? ComponentDiscoveryRules.Describe(data, choice.Material) : "");
 			if (!empty && choice.Material == node.OutputMaterial) list.Select(index);
 		}
+		// 選んである成分が見えるところまで送る
+		if (list.IsAnythingSelected()) list.CallDeferred(ItemList.MethodName.EnsureCurrentIsVisible);
 	}
 
 	/// <summary>成分を選ぶまでは、仮に入れてある成分を見せない</summary>
