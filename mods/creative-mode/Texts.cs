@@ -33,6 +33,8 @@ internal static class Texts
 	public static string MoveSpeed => T("移動速度", "Move speed");
 	public static string RevealMap => T("現在のディメンションのマップを全解放", "Reveal this dimension's map");
 	public static string MapRevealed => T("マップを全解放しました。", "The map is fully revealed.");
+	public static string MapRequested => T("ホストから地図を受け取っています。\n近くから順に見えるようになります。", "Receiving the map from the host.\nIt fills in from your surroundings.");
+	public static string GuestNote => T("マルチプレイの参加者は、自分だけに効く機能を使えます。", "As a guest, you can use the features that only affect you.");
 	public static string PlaceOre => T("空の大鉱脈を設置", "Place an empty ore vein");
 	public static string PlaceGeyser => T("空の間欠泉を設置", "Place an empty geyser");
 	public static string Unavailable => T("（使えません）", " (unavailable)");
@@ -78,6 +80,7 @@ internal static class Texts
 	public static string MapHint(string key) => key.Length > 0 ? T($"クリエイティブ　ダブルクリック / {key}: テレポート", $"Double-click / {key}: teleport") : T("ダブルクリック: テレポート", "Double-click: teleport");
 	public static string TeleportBusy => T("乗り物に乗っているときや移動中は、テレポートできません。", "You cannot teleport while riding or travelling.");
 	public static string TeleportBlocked => T("近くに空いている場所がありません。「自由飛行」を ON にすると、そのまま移動できます。", "There is no open space nearby. Turn on free flight to go there anyway.");
+	public static string TeleportTimeout => T("地形を受け取れなかったので、元の場所に戻りました。", "The terrain did not arrive, so you were moved back.");
 	public static string NotInDungeon => T("遺跡ダンジョンでは使えません。", "Not available in ruin dungeons.");
 
 	// 破壊モード・設置

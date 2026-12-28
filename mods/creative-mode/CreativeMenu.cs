@@ -16,8 +16,10 @@ internal sealed class CreativeMenu
 
 	private readonly TerraMachina.Game game;
 	private readonly CanvasLayer layer = new() { Name = "CreativeMenuLayer", Layer = 95, Visible = false };
+	private readonly PanelContainer panel;
+	private readonly VBoxContainer right;
 	private readonly Label title;
-	private readonly List<(CheckButton Button, string[] Features, Func<string> Text, Func<bool> Get)> toggles = new();
+	private readonly List<(CheckButton Button, bool HostOnly, string[] Features, Func<string> Text, Func<bool> Get)> toggles = new();
 	private readonly Label moveValue;
 	private readonly Button slower, faster;
 	private readonly Button unlock, reveal, ore, geyser;
@@ -37,7 +39,7 @@ internal sealed class CreativeMenu
 	public CreativeMenu(TerraMachina.Game game)
 	{
 		this.game = game;
-		PanelContainer panel = new() { Name = "CreativeMenu", Position = new Vector2(16f, 72f), MouseFilter = Control.MouseFilterEnum.Stop, AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled };
+		panel = new() { Name = "CreativeMenu", Position = new Vector2(16f, 72f), MouseFilter = Control.MouseFilterEnum.Stop, AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled };
 		panel.Theme = Reflect.Field(typeof(GameUi), "root").GetValue(game.Ui) is Control { Theme: { } theme } ? theme : new Theme { DefaultFont = Localization.Font, DefaultFontSize = 18 };
 		panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
 		{
@@ -56,14 +58,14 @@ internal sealed class CreativeMenu
 
 		// ---- 左：機能 ----
 		VBoxContainer left = Column(columns, LeftWidth, 2);
-		Toggle(left, () => Texts.Invincible, Texts.InvincibleTip, () => State.Invincible, v => State.Invincible = v, Feature.Invincible);
+		HostToggle(left, () => Texts.Invincible, Texts.InvincibleTip, () => State.Invincible, v => State.Invincible = v, Feature.Invincible);
 		Toggle(left, () => Texts.InfiniteHover, "", () => State.InfiniteHover, v => State.InfiniteHover = v, Feature.Step);
 		Toggle(left, () => Texts.FreeFlight, Texts.FlightTip, () => State.FreeFlight, v => State.FreeFlight = v, Feature.Step);
 		Toggle(left, () => Texts.FreeCamera, Texts.CameraTip, () => State.FreeCamera, v => State.FreeCamera = v, Feature.Step, Feature.Camera);
-		Toggle(left, () => Texts.InfinitePower, Texts.PowerTip, () => State.InfinitePower, v => State.InfinitePower = v, Feature.Power);
-		Toggle(left, () => Texts.InfinitePlacement, Texts.PlacementTip, () => State.InfinitePlacement, v => State.InfinitePlacement = v, Feature.Placement);
-		Toggle(left, () => Texts.ResearchControl, Texts.ResearchTip, () => State.ResearchControl, v => State.ResearchControl = v, Feature.Research);
-		Toggle(left, () => Texts.Demolish(Bindings.Label(game.Controls, Bindings.Demolish)), Texts.DemolishTip, () => Entry.Overlay?.Demolishing == true, _ =>
+		HostToggle(left, () => Texts.InfinitePower, Texts.PowerTip, () => State.InfinitePower, v => State.InfinitePower = v, Feature.Power);
+		HostToggle(left, () => Texts.InfinitePlacement, Texts.PlacementTip, () => State.InfinitePlacement, v => State.InfinitePlacement = v, Feature.Placement);
+		HostToggle(left, () => Texts.ResearchControl, Texts.ResearchTip, () => State.ResearchControl, v => State.ResearchControl = v, Feature.Research);
+		HostToggle(left, () => Texts.Demolish(Bindings.Label(game.Controls, Bindings.Demolish)), Texts.DemolishTip, () => Entry.Overlay?.Demolishing == true, _ =>
 		{
 			Entry.Overlay?.ToggleDemolition();
 			if (Entry.Overlay?.Demolishing == true) Close();
@@ -89,7 +91,7 @@ internal sealed class CreativeMenu
 		status = Note(left, LeftWidth);
 
 		// ---- 右：アイテムの取り出し ----
-		VBoxContainer right = Column(columns, RightWidth, 6);
+		right = Column(columns, RightWidth, 6);
 		right.AddChild(new Label { Text = Texts.Items });
 		search = new LineEdit { PlaceholderText = Texts.Search, ClearButtonEnabled = true };
 		search.TextChanged += _ => Filter();
@@ -139,7 +141,12 @@ internal sealed class CreativeMenu
 		return label;
 	}
 
-	private void Toggle(Control parent, Func<string> text, string tip, Func<bool> get, Action<bool> set, params string[] features)
+	private void Toggle(Control parent, Func<string> text, string tip, Func<bool> get, Action<bool> set, params string[] features) => AddToggle(parent, false, text, tip, get, set, features);
+
+	/// <summary>ワールドやほかの人に影響するので、マルチプレイの参加者には出さない機能</summary>
+	private void HostToggle(Control parent, Func<string> text, string tip, Func<bool> get, Action<bool> set, params string[] features) => AddToggle(parent, true, text, tip, get, set, features);
+
+	private void AddToggle(Control parent, bool hostOnly, Func<string> text, string tip, Func<bool> get, Action<bool> set, string[] features)
 	{
 		CheckButton button = new() { FocusMode = Control.FocusModeEnum.None, TooltipText = tip };
 		button.Toggled += on =>
@@ -148,7 +155,7 @@ internal sealed class CreativeMenu
 			Refresh();
 		};
 		parent.AddChild(button);
-		toggles.Add((button, features, text, get));
+		toggles.Add((button, hostOnly, features, text, get));
 	}
 
 	private static Button Small(string text, Action pressed)
@@ -177,9 +184,10 @@ internal sealed class CreativeMenu
 	{
 		if (!Entry.Usable) return;
 		layer.Visible = true;
-		status.Text = result.Text = "";
+		status.Text = Entry.Host ? "" : Texts.GuestNote;
+		result.Text = "";
 		Refresh();
-		if (entries != null) return;
+		if (!Entry.Host || entries != null) return;
 		entries = ItemCatalog.Build(game);
 		Filter();
 	}
@@ -196,9 +204,10 @@ internal sealed class CreativeMenu
 	{
 		if (!GodotObject.IsInstanceValid(layer)) return;
 		title.Text = Texts.MenuHeading(Bindings.Label(game.Controls, Bindings.Menu));
-		foreach ((CheckButton button, string[] features, Func<string> text, Func<bool> get) in toggles)
+		foreach ((CheckButton button, bool hostOnly, string[] features, Func<string> text, Func<bool> get) in toggles)
 		{
 			bool available = features.All(State.Available);
+			button.Visible = Entry.Host || !hostOnly;
 			button.SetPressedNoSignal(available && get());
 			button.Disabled = !available;
 			button.Text = text() + (available ? "" : Texts.Unavailable);
@@ -207,7 +216,13 @@ internal sealed class CreativeMenu
 		moveValue.Text = "×" + State.MoveMultiplier.ToString("0.##");
 		slower.Disabled = !move || State.MoveIndex == 0;
 		faster.Disabled = !move || State.MoveIndex == State.MoveSteps.Length - 1;
-		reveal.Disabled = !State.Available(Feature.Map);
+		reveal.Disabled = !State.Available(Feature.Map) || (!Entry.Host && !State.Available(Feature.Guests));
+		if (right.Visible != Entry.Host)
+		{
+			right.Visible = unlock.Visible = ore.Visible = geyser.Visible = Entry.Host;
+			// 出す部品が変わったので、大きさを中身に合わせ直す
+			panel.CallDeferred(Control.MethodName.ResetSize);
+		}
 		give.Disabled = !State.Available(Feature.Items);
 		ore.Disabled = geyser.Disabled = !State.Available(Feature.Nodes);
 		SessionData? data = Entry.Sim?.Data;
@@ -227,11 +242,25 @@ internal sealed class CreativeMenu
 	private void RevealMap()
 	{
 		if (Entry.World is not { } world) return;
+		if (!Entry.Host)
+		{
+			Guests.RequestMap(game);
+			status.Text = Texts.MapRequested;
+			return;
+		}
 		int cells = checked(world.TerrainWidth * world.TerrainHeight);
 		byte[] explored = new byte[(cells + 7) / 8];
 		Array.Fill(explored, (byte)0xFF);
 		// 最後の 1 バイトは、地形の外のビットを立てない (ゲームと同じ)
 		if (cells % 8 != 0) explored[^1] = (byte)((1 << (cells % 8)) - 1);
+		// ふだんの探索と同じように、マルチプレイの参加者にも届くようにする
+		if (game.Session.Networked)
+		{
+			for (int i = 0; i < explored.Length; i++)
+			{
+				if (i >= world.MapExplored.Length || world.MapExplored[i] != explored[i]) world.ChangedMapBytes[i] = explored[i];
+			}
+		}
 		world.MapExplored = explored;
 		world.MapExplorationRevision++;
 		status.Text = Texts.MapRevealed;

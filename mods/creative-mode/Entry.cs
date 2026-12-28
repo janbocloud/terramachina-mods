@@ -22,12 +22,18 @@ public static class Entry
 
 	internal static TerraMachina.Game? Game { get; private set; }
 
-	/// <summary>いまの Simulation と自分のプレイヤー (パッチから見る)</summary>
-	internal static Simulation? Sim { get; private set; }
-	internal static PlayerData? Player { get; private set; }
+	/// <summary>
+	/// いまの Simulation と自分のプレイヤー (パッチから見る)。
+	/// 参加者の画面では、ホストからデータが届くたびに別のものに入れ替わるので、覚えずに毎回ゲームから取る
+	/// </summary>
+	internal static Simulation? Sim => Usable ? Game?.Session.Sim : null;
+	internal static PlayerData? Player => Usable ? Game?.Session.LocalPlayer : null;
 
-	/// <summary>機能が効く状態か (クリエイティブモードのセーブデータを、シングルプレイで遊んでいる)</summary>
+	/// <summary>機能が効く状態か (クリエイティブモードのセーブデータで遊んでいる)</summary>
 	internal static bool Usable { get; private set; }
+
+	/// <summary>全機能を使えるか (シングルプレイか、マルチプレイのホスト)。参加者は、自分だけで完結する機能だけを使える</summary>
+	internal static bool Host { get; private set; }
 
 	internal static WorldData? World => Player is { } p && Sim is { } sim && p.World >= 0 && p.World < sim.Data.Worlds.Length ? sim.Data.Worlds[p.World] : null;
 
@@ -38,6 +44,7 @@ public static class Entry
 	{
 		tree = (SceneTree)Engine.GetMainLoop();
 		Patches.Apply();
+		Guests.Register(context);
 		tree.PhysicsFrame += OnPhysicsFrame;
 		tree.ProcessFrame += OnProcessFrame;
 	}
@@ -63,7 +70,7 @@ public static class Entry
 		}
 	}
 
-	internal static bool IsLocal(Simulation sim, PlayerData p) => Usable && sim == Sim && p == Player;
+	internal static bool IsLocal(Simulation sim, PlayerData p) => Usable && Game?.Session is { } session && p.Id == session.LocalId && sim == session.Sim;
 
 	/// <summary>ゲームの画面の通知に出す</summary>
 	internal static void Notice(string text)
@@ -75,16 +82,17 @@ public static class Entry
 	{
 		Game = tree.CurrentScene as TerraMachina.Game;
 		SessionController? controller = Game?.Session;
-		Usable = controller is { Running: true, Networked: false, Client: false, LocalPlayer: not null } && SlotMark.Enabled(controller.Saves, controller.SelectedSaveId);
-		Sim = Usable ? controller!.Sim : null;
-		Player = Usable ? controller!.LocalPlayer : null;
+		Usable = controller is { Running: true, LocalPlayer: not null } && (controller.Client ? Guests.HostIsCreative(controller.Data) : SlotMark.Enabled(controller.Saves, controller.SelectedSaveId));
+		Host = Usable && !controller!.Client;
 		// セーブデータを開き直したら、全部 OFF から始める
-		string current = Usable ? controller!.SelectedSaveId : "";
+		string current = !Usable ? "" : Host ? $"{controller!.SelectedSaveId}:{controller.Networked}" : "guest";
 		if (current != session)
 		{
 			session = current;
 			State.Reset();
 			overlay?.Stop();
+			MapTeleport.Cancel();
+			Guests.Reset();
 			menu?.Close();
 			menu?.Refresh();
 		}
@@ -95,8 +103,7 @@ public static class Entry
 		try
 		{
 			Refresh();
-			if (!Usable) return;
-			Patches.KeepEnergy();
+			if (Host) Patches.KeepEnergy();
 		}
 		catch (Exception error)
 		{
@@ -115,6 +122,7 @@ public static class Entry
 			if (Game?.Ui == null) return;
 			Try("slots", () => SlotEditor.Update(Game));
 			Try("slot-tags", () => SlotTags.Update(Game));
+			if (Usable && !Host) Try("quiet", () => Guests.Update(Game));
 			if (menu == null || !menu.BelongsTo(Game))
 			{
 				// 言語を変えるとゲームの画面が作り直されるので、こちらも作り直す
@@ -161,7 +169,7 @@ public static class Entry
 			if (menu.Visible) menu.Close();
 			else menu.Open();
 		}
-		else if (Bindings.Pressed(game.Controls, input, Bindings.Demolish) && State.Available(Feature.Demolition) && !game.Ui.BlocksGameplay) overlay.ToggleDemolition();
+		else if (Bindings.Pressed(game.Controls, input, Bindings.Demolish) && Host && State.Available(Feature.Demolition) && !game.Ui.BlocksGameplay) overlay.ToggleDemolition();
 		else if (Bindings.Pressed(game.Controls, input, Bindings.Teleport) && game.Ui.MapOpen) Try(Feature.Teleport, () => MapTeleport.TeleportToMouse(game));
 		else return false;
 		game.GetViewport().SetInputAsHandled();

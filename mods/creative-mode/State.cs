@@ -65,6 +65,8 @@ internal static class Feature
 	public const string Teleport = "teleport";
 	public const string Demolition = "demolition";
 	public const string Nodes = "nodes";
+	/// <summary>マルチプレイの参加者への対応</summary>
+	public const string Guests = "guests";
 	/// <summary>StepPlayer のパッチ。ホバー・自由飛行・移動速度・フリーカメラが使う</summary>
 	public const string Step = "step";
 }

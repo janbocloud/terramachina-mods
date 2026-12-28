@@ -24,8 +24,21 @@ internal static class MapTeleport
 	private static Control? attached;
 	private static Label? hint;
 
+	/// <summary>行き先の地形を待っている間の情報。From は元の場所</summary>
+	private sealed record Arrival(int World, Vector2 To, Vector2 From, ulong Started);
+	private static Arrival? arrival;
+	private const ulong WaitLimit = 15000;
+	/// <summary>空いている場所を探す範囲 (ゲームは 8 マス先まで見る) と、プレイヤーの大きさの分</summary>
+	private const int SearchTiles = 11;
+
+	/// <summary>参加者は近くの地形しか受け取っていない。遠くへ動いたら、地形が届くまでプレイヤーを止めておく</summary>
+	public static bool Waiting => arrival != null;
+
+	public static void Cancel() => arrival = null;
+
 	public static void Update(TerraMachina.Game game)
 	{
+		Arrive(game);
 		if (!Entry.Usable || Map.GetValue(game.Ui) is not WorldMapUi map || MapCanvas.GetValue(map) is not Control canvas)
 		{
 			if (GodotObject.IsInstanceValid(hint)) hint!.Hide();
@@ -92,17 +105,64 @@ internal static class MapTeleport
 		if (tile.X < 0f || tile.Y < 0f || tile.X >= world.TerrainWidth || tile.Y >= world.TerrainHeight) return;
 		float x = tile.X * world.CellSize;
 		float y = tile.Y * world.CellSize;
-		// 岩の中なら、テレポーターと同じく近くの空いている場所へずらす
-		if (TeleporterRules.TryNearbyClearPosition(world, x, y, out float clearX, out float clearY)) (x, y) = (clearX, clearY);
-		else if (!State.FreeFlight)
+		if (!Loaded(world, x, y))
 		{
-			Entry.Notice(Texts.TeleportBlocked);
+			arrival = new Arrival(world.Id, new Vector2(x, y), arrival?.From ?? new Vector2(p.X, p.Y), Time.GetTicksMsec());
+			Put(p, world, x, y);
+			game.Sounds.Play("gate");
 			return;
 		}
+		if (Land(world, ref x, ref y))
+		{
+			arrival = null;
+			Put(p, world, x, y);
+			game.Sounds.Play("gate");
+		}
+		else Entry.Notice(Texts.TeleportBlocked);
+	}
+
+	private static bool Loaded(WorldData world, float x, float y)
+	{
+		int left = Math.Clamp((int)(x / world.CellSize) - SearchTiles, 0, world.TerrainWidth - 1), top = Math.Clamp((int)(y / world.CellSize) - SearchTiles, 0, world.TerrainHeight - 1);
+		int right = Math.Min(left + 2 * SearchTiles + 1, world.TerrainWidth), bottom = Math.Min(top + 2 * SearchTiles + 1, world.TerrainHeight);
+		return world.IsTerrainRegionLoaded(left, top, right - left, bottom - top);
+	}
+
+	/// <summary>地形が届いたら、空いている場所へ下ろす。空いていなければ元の場所へ戻す</summary>
+	private static void Arrive(TerraMachina.Game game)
+	{
+		if (arrival is not { } wait) return;
+		if (Entry.Player is not { } p || Entry.World is not { } world || world.Id != wait.World || p.Transferring || !p.Active)
+		{
+			arrival = null;
+			return;
+		}
+		(float x, float y) = (wait.To.X, wait.To.Y);
+		bool loaded = Loaded(world, x, y);
+		if (!loaded && Time.GetTicksMsec() - wait.Started < WaitLimit) return;
+		arrival = null;
+		if (loaded && Land(world, ref x, ref y))
+		{
+			Put(p, world, x, y);
+			return;
+		}
+		Put(p, world, wait.From.X, wait.From.Y);
+		Entry.Notice(loaded ? Texts.TeleportBlocked : Texts.TeleportTimeout);
+	}
+
+	private static bool Land(WorldData world, ref float x, ref float y)
+	{
+		// 岩の中なら、テレポーターと同じく近くの空いている場所へずらす
+		if (TeleporterRules.TryNearbyClearPosition(world, x, y, out float clearX, out float clearY)) (x, y) = (clearX, clearY);
+		else return State.FreeFlight;
+		return true;
+	}
+
+	private static void Put(PlayerData p, WorldData world, float x, float y)
+	{
 		p.X = Math.Clamp(x, 12f, world.TerrainWidth * world.CellSize - 12f);
 		p.Y = Math.Clamp(y, 14f, world.TerrainHeight * world.CellSize - 14f);
 		p.Vx = p.Vy = 0f;
 		p.OnGround = false;
-		game.Sounds.Play("gate");
 	}
 }

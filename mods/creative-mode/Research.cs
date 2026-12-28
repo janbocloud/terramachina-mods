@@ -58,7 +58,12 @@ internal static class Research
 		before.Quests = [.. data.CompletedQuestIds.Where(q => !quests.Contains(q))];
 		if (!data.ModState.TryGetValue(Entry.Id, out var state)) data.ModState[Entry.Id] = state = new(StringComparer.Ordinal);
 		state[StateKey] = JsonSerializer.Serialize(before);
-		// 数百件の「研究完了」「クエスト達成」の通知を出さない
+		Quiet(game, data);
+	}
+
+	/// <summary>数百件の「研究完了」「クエスト達成」の通知を出さない</summary>
+	public static void Quiet(TerraMachina.Game game, SessionData data)
+	{
 		((HashSet<string>)SeenQuests.GetValue(game.Ui.BetaAlerts)!).UnionWith(data.CompletedQuestIds);
 		if (Popup.GetValue(game.Ui) is { } popup)
 		{
@@ -156,7 +161,7 @@ internal static class Research
 		if (!((Dictionary<ResearchKind, CatalogTooltipButton>)Nodes.GetValue(tree)!).TryGetValue(kind, out CatalogTooltipButton? node)) return;
 		node.GuiInput += input =>
 		{
-			if (!Entry.Usable || !State.ResearchControl || input is not InputEventMouseButton { Pressed: true } click) return;
+			if (!Entry.Host || !State.ResearchControl || input is not InputEventMouseButton { Pressed: true } click) return;
 			SessionData data = Entry.Sim!.Data;
 			bool undo = click.ButtonIndex == MouseButton.Right;
 			bool complete = click.ButtonIndex == MouseButton.Left && node.Disabled && ResearchRules.QueuedResearch(data).Contains(kind);

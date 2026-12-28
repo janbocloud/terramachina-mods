@@ -21,7 +21,7 @@ internal static class CreativeNodes
 
 	private static string Key(WorldData world, ResourceNodeData node) => $"{Prefix}{world.Id}:{world.Seed}:{node.Id}:{node.X}:{node.Y}";
 
-	private static Dictionary<string, string>? Marks => Entry.Sim is { } sim && sim.Data.ModState.TryGetValue(Entry.Id, out var state) ? state : null;
+	private static Dictionary<string, string>? Marks => Entry.Host && Entry.Sim is { } sim && sim.Data.ModState.TryGetValue(Entry.Id, out var state) ? state : null;
 
 	public static bool IsMine(WorldData world, ResourceNodeData node) => Marks?.ContainsKey(Key(world, node)) == true;
 

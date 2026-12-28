@@ -27,6 +27,11 @@ internal static class Patches
 		Harmony harmony = new(Entry.Id);
 		Entry.Try("session", () => peerData = Getter(typeof(SessionData), "LucidPeerPrediction").CreateDelegate<Func<SessionData, bool>>());
 		Entry.Try("session", () => harmony.Patch(Reflect.Method(typeof(ResearchRules), nameof(ResearchRules.Initialize)), prefix: Mine(nameof(InitializePrefix))));
+		Entry.Try(Feature.Guests, () =>
+		{
+			harmony.Patch(Reflect.Method(typeof(SessionData), nameof(SessionData.PublicCopy)), postfix: Mine(nameof(PublicCopyPostfix)));
+			harmony.Patch(Reflect.Method(typeof(SessionController), nameof(SessionController.SetInput)), prefix: Mine(nameof(SetInputPrefix)));
+		});
 		Entry.Try("achievements", () => harmony.Patch(Getter(typeof(SessionController), "CanTrackAchievements"), postfix: Mine(nameof(CanTrackAchievementsPostfix))));
 		Entry.Try("input", () =>
 		{
@@ -86,7 +91,22 @@ internal static class Patches
 	/// <summary>クリエイティブモードのセーブデータでは、実績を記録・解除しない (機能を使っていなくても)</summary>
 	private static void CanTrackAchievementsPostfix(SessionController __instance, ref bool __result)
 	{
-		if (__result && !__instance.Client && SlotMark.Enabled(__instance.Saves, __instance.SelectedSaveId)) __result = false;
+		if (__result && (__instance.Client ? Guests.HostIsCreative(__instance.Data) : SlotMark.Enabled(__instance.Saves, __instance.SelectedSaveId))) __result = false;
+	}
+
+	/// <summary>参加者に送るデータ (セーブではない写し) に、クリエイティブモードの印を付ける</summary>
+	private static void PublicCopyPostfix(SessionData __instance, SessionData __result)
+	{
+		if (Entry.Host && __instance == Entry.Sim?.Data) Guests.Mark(__result);
+	}
+
+	/// <summary>参加者の操作は、StepPlayer を通らずにホストへ送られる。メニューを開いている間は、送る前に止める</summary>
+	private static void SetInputPrefix(SessionController __instance, PlayerInput __0)
+	{
+		if (!__instance.Client || !Entry.Usable || !(State.MenuOpen || State.FreeCamera || MapTeleport.Waiting)) return;
+		__0.Move = 0f;
+		__0.Jump = __0.Up = __0.Down = __0.Sneak = false;
+		if (State.MenuOpen || MapTeleport.Waiting) __0.Drill = __0.Attack = __0.Interact = false;
 	}
 
 	// ---- 操作 ----
@@ -126,20 +146,20 @@ internal static class Patches
 	/// <summary>無敵：自分の個人電力 (ゲームでは体力も兼ねる) を減らさない</summary>
 	private static void PlayerEnergyPrefix(PlayerData __instance, ref float __0)
 	{
-		if (State.Invincible && Entry.Usable && __instance == Entry.Player && __0 < __instance.Energy) __0 = Math.Min(__instance.Energy, __instance.Capacity);
+		if (State.Invincible && Entry.Host && __instance == Entry.Player && __0 < __instance.Energy) __0 = Math.Min(__instance.Energy, __instance.Capacity);
 	}
 
 	/// <summary>電力無限：ディメンションの電力を減らさない</summary>
 	private static void WorldEnergyPrefix(WorldData __instance, ref float __0)
 	{
-		if (!State.InfinitePower || !Entry.Usable) return;
+		if (!State.InfinitePower || !Entry.Host) return;
 		float now = __instance.Energy;
 		if (__0 < now) __0 = Math.Min(now, Math.Max(0f, __instance.Capacity));
 	}
 
 	private static bool TrySpendPrefix(long __0, ref bool __result)
 	{
-		if (!State.InfinitePower || !Entry.Usable || __0 < 0) return true;
+		if (!State.InfinitePower || !Entry.Host || __0 < 0) return true;
 		__result = true;
 		return false;
 	}
@@ -164,8 +184,9 @@ internal static class Patches
 		__state.World = p.World;
 		if (State.InfiniteHover) p.JetFlightUsedSeconds = 0f;
 		PlayerInput input = p.Input ?? new PlayerInput();
-		bool flight = State.FreeFlight && !p.MountedVehicle && !p.Transferring && p.RailRide == null;
-		bool frozen = State.FreeCamera || State.MenuOpen;
+		bool waiting = MapTeleport.Waiting;
+		bool flight = (State.FreeFlight || waiting) && !p.MountedVehicle && !p.Transferring && p.RailRide == null;
+		bool frozen = State.FreeCamera || State.MenuOpen || waiting;
 		if (flight)
 		{
 			__state.Flight = true;
@@ -219,7 +240,7 @@ internal static class Patches
 	private static void ActPrefix(Simulation __instance, int __0, GameCommand __1, out Placement.Before? __state)
 	{
 		__state = null;
-		if (!State.InfinitePlacement || !Entry.Usable || __instance != Entry.Sim || Entry.Player!.Id != __0 || !Placement.Places(__1.Kind)) return;
+		if (!State.InfinitePlacement || !Entry.Host || __instance != Entry.Sim || Entry.Player!.Id != __0 || !Placement.Places(__1.Kind)) return;
 		Placement.Before? before = null;
 		Entry.Try(Feature.Placement, () => before = Placement.Remember(Entry.Player, Entry.World));
 		__state = before;
@@ -232,7 +253,7 @@ internal static class Patches
 
 	private static bool StartResearchPrefix(Simulation __instance, PlayerData __0, ResearchKind __1, ref string __result)
 	{
-		if (!State.ResearchControl || !Entry.IsLocal(__instance, __0)) return true;
+		if (!State.ResearchControl || !Entry.Host || !Entry.IsLocal(__instance, __0)) return true;
 		string? result = null;
 		Entry.Try(Feature.Research, () => result = Research.Complete(__instance.Data, __1));
 		if (result == null) return true;
