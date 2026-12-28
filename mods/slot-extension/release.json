@@ -1,0 +1,9 @@
+{
+  "name": { "ja": "スロット拡張", "en": "Slot Extension" },
+  "description": {
+    "ja": "スロット 1～10 をページで切り替えて、持ち物の 60 マスすべてを、持ち物の画面を開かずに使えるようにします。",
+    "en": "Switch hotbar pages to use all 60 inventory slots without opening the inventory."
+  },
+  "game": ["v1.0.6"],
+  "saveSafe": true
+}
