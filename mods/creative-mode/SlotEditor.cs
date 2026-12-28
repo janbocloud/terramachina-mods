@@ -37,7 +37,7 @@ internal static class SlotEditor
 
 	private static CheckButton Add(TerraMachina.Game game, SaveSlotsUi screen, Control page)
 	{
-		// 名前の欄の右。下の段は使わない (「セーブデータのコピー」のボタンが入る)
+		// 名前の欄の右。下の段は使わない (「セーブコピー」のボタンが入る)
 		VBoxContainer column = new() { Name = BoxName, Position = new Vector2(792f, 141f), Size = new Vector2(236f, 120f), MouseFilter = Control.MouseFilterEnum.Ignore };
 		CheckButton box = new() { Name = "Check", Text = Texts.CreativeMode, TooltipText = Texts.CreativeTip, AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled, CustomMinimumSize = new Vector2(236f, 48f), MouseDefaultCursorShape = Control.CursorShape.PointingHand };
 		box.AddThemeFontSizeOverride("font_size", 17);

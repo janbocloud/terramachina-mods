@@ -85,6 +85,7 @@ MOD は、[MOD 管理ツール](manager/README.md)（Windows のアプリ）で�
 1. 公開先は `Directory.Build.props` の `GitHubRepository`（所有者/リポジトリ）。
 2. 新しい版を出すときは、MOD なら `mod.json` の `version`、管理ツールなら `manager/ModManager.csproj` の `Version` を上げる。
    MOD の名前・説明・確認したゲームの版は、MOD のフォルダの `release.json` に書く。
+   creative-mode と save-copy では、これが `info.json` として MOD のフォルダにも入り、一覧に載っていないときの名前と説明になる。
 3. 配布するファイルと一覧を作る。
 
    ```powershell

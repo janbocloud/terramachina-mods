@@ -13,6 +13,7 @@ namespace ModManager.Core
 		public bool Active; // mods にある (mods-disabled ではない)
 		public bool ManifestEnabled = true; // mod.json の enabled
 		public List<string> Dependencies = new List<string>();
+		public Dictionary<string, string> Name = new Dictionary<string, string>(), Description = new Dictionary<string, string>(); // info.json にあるとき
 		public ModException? Problem; // 読めない理由
 		public string Folder => System.IO.Path.GetFileName(Path);
 	}
@@ -62,6 +63,7 @@ namespace ModManager.Core
 				mod.Version = manifest.Version;
 				mod.ManifestEnabled = manifest.Enabled;
 				mod.Dependencies = manifest.Dependencies;
+				(mod.Name, mod.Description) = Info(folder);
 			}
 			catch (ModException error)
 			{
@@ -72,6 +74,24 @@ namespace ModManager.Core
 				mod.Problem = new ModException("FileError", error.Message);
 			}
 			return mod;
+		}
+
+		/// <summary>MOD の名前と説明 (info.json)。無くても、読めなくても、MOD は使える</summary>
+		private static (Dictionary<string, string>, Dictionary<string, string>) Info(string folder)
+		{
+			try
+			{
+				string path = System.IO.Path.Combine(folder, "info.json");
+				if (File.Exists(path))
+				{
+					var map = Json.Object(File.ReadAllText(path));
+					return (map.Languages("name"), map.Languages("description"));
+				}
+			}
+			catch (Exception error) when (error is FormatException or IOException or UnauthorizedAccessException)
+			{
+			}
+			return (new Dictionary<string, string>(), new Dictionary<string, string>());
 		}
 
 		/// <summary>前の入れ替えが途中で終わっていたら、元の MOD を戻してから、作業用のフォルダを消す</summary>

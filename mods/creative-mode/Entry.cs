@@ -114,6 +114,7 @@ public static class Entry
 			Refresh();
 			if (Game?.Ui == null) return;
 			Try("slots", () => SlotEditor.Update(Game));
+			Try("slot-tags", () => SlotTags.Update(Game));
 			if (menu == null || !menu.BelongsTo(Game))
 			{
 				// 言語を変えるとゲームの画面が作り直されるので、こちらも作り直す

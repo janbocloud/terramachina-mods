@@ -10,6 +10,7 @@ internal static class Texts
 
 	// セーブデータの編集画面
 	public static string CreativeMode => T("クリエイティブモード", "Creative mode");
+	public static string SlotTag => T("クリエイティブ", "Creative");
 	public static string CreativeTip => T("このセーブデータで、クリエイティブメニューを使えるようにします。", "Enables the creative menu in this save.");
 	public static string CreativeNote => T("クリエイティブモードのセーブデータでは、実績が解除されません。", "Achievements are disabled in creative saves.");
 	public static string MarkFailed => T("クリエイティブモードの設定を保存できませんでした。", "Could not save the creative mode setting.");

@@ -9,6 +9,8 @@
 2. 「クリエイティブモード」を ON にして「変更を保存」を押す。
 3. そのセーブデータを開き、F9 を押す。
 
+ON のセーブデータには、選択画面で「クリエイティブ」のタグが付く。
+
 クリエイティブモードが ON のセーブデータでは、機能を使っていなくても実績が解除されない。
 元のセーブデータを残したいときは、先にコピーしておく（[save-copy](../save-copy/README.md)）。
 
@@ -94,7 +96,7 @@ ON/OFF は保存されず、セーブデータを開き直すと全部 OFF に�
 | `Entry.cs` | 毎フレームの処理と、キー・クリックの受け取り。 |
 | `Patches.cs` | ゲームの関数へのパッチ。 |
 | `State.cs` | 機能の ON/OFF。 |
-| `SlotMark.cs`・`SlotEditor.cs` | セーブデータの印（フォルダの `creative.json`）と、編集画面の切り替え。 |
+| `SlotMark.cs`・`SlotEditor.cs`・`SlotTags.cs` | セーブデータの印（フォルダの `creative.json`）と、編集画面の切り替え、選択画面のタグ。 |
 | `Bindings.cs` | ゲームの操作設定に、この MOD のキーを足す。 |
 | `CreativeMenu.cs`・`ItemCatalog.cs` | メニューと、取り出せるアイテムの一覧。 |
 | `Overlay.cs`・`Demolition.cs` | 破壊モードと、置く場所の表示。 |

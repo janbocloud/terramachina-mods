@@ -8,7 +8,7 @@
     <RootNamespace>ModManager</RootNamespace>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>TerraMachina MOD Manager</Product>
     <AssemblyTitle>TerraMachina MOD Manager</AssemblyTitle>
     <Company>TerraMachina MODs</Company>

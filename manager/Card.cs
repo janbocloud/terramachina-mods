@@ -14,13 +14,15 @@ namespace ModManager
 			Source = source;
 			Mod = mod;
 			CanChange = !running;
-			Title = source != null && Texts.Pick(source.Name) is { Length: > 0 } name ? name : mod == null ? source!.Id : mod.Id.Length > 0 ? mod.Id : mod.Folder;
+			string name = source != null ? Texts.Pick(source.Name) : "";
+			if (name.Length == 0 && mod != null) name = Texts.Pick(mod.Name);
+			Title = name.Length > 0 ? name : mod == null ? source!.Id : mod.Id.Length > 0 ? mod.Id : mod.Folder;
 			HasUpdate = source != null && mod != null && mod.Problem == null && Manifest.Compare(source.Version, mod.Version) > 0;
 			Version = HasUpdate ? Texts.Get("VersionChange", mod!.Version, source!.Version) : mod?.Version ?? source!.Version;
 			(string badge, string brush) = mod == null ? ("BadgeNew", "Muted") : mod.Problem != null ? ("BadgeBroken", "Red") : HasUpdate ? ("BadgeUpdate", "Amber") : source == null ? ("BadgeManual", "Muted") : ("BadgeOk", "Teal");
 			Badge = Texts.Get(badge);
 			BadgeBrush = (Brush)Application.Current.FindResource(brush);
-			Description = source != null ? Texts.Pick(source.Description) : "";
+			Description = source != null ? Texts.Pick(source.Description) : mod != null ? Texts.Pick(mod.Description) : "";
 			Meta = source == null ? (mod?.Problem == null ? Texts.Get("Unknown") : "") : source.Game.Count > 0 ? Texts.Get("Game", string.Join(", ", source.Game)) : "";
 			var warnings = new List<string>();
 			if (mod?.Problem != null)

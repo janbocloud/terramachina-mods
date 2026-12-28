@@ -48,6 +48,12 @@ try
 	Add(Zip(("a-mod/mod.json", Json("c.mod", "1"))));
 	Check("別の MOD と同じフォルダの名前", State() == "a-mod:a.mod@1.2.0 b.mod:b.mod@1.0 c.mod:c.mod@1");
 
+	// 名前 (info.json)。壊れていても MOD は使える
+	Add(Zip(("mod.json", Json("b.mod", "1.0")), ("info.json", "{\"name\":{\"ja\":\"試し\"},\"description\":{\"ja\":\"説明\"},\"game\":[\"v1\"]}")));
+	Check("名前", store.List()[1] is { Problem: null } named && named.Name["ja"] == "試し" && named.Description["ja"] == "説明" && store.List()[0].Name.Count == 0);
+	Add(Zip(("mod.json", Json("b.mod", "1.0")), ("info.json", "{")));
+	Check("壊れた info.json", store.List()[1] is { Problem: null } broken && broken.Name.Count == 0);
+
 	// 断る zip。どれも、入っている MOD を変えず、作業用のフォルダも残さない
 	string before = State();
 	string ok = Json("d.mod", "1");
