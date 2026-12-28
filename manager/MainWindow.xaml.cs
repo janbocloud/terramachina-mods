@@ -11,6 +11,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.VisualBasic.FileIO;
+using Microsoft.Win32;
 using ModManager.Core;
 
 namespace ModManager
@@ -478,9 +479,23 @@ namespace ModManager
 
 		private void Play(object sender, RoutedEventArgs e)
 		{
+			if (!SteamInstalled())
+			{
+				Say("Red", () => Texts.Get("PlayError"));
+				Render();
+				return;
+			}
 			if (!Open(SteamLink)) return;
 			Say("Teal", null);
 			Render();
+		}
+
+		// Steam がないとき、Windows は steam:// を開いてもエラーを返さない。先に、登録されている steam.exe があるか確かめる
+		private static bool SteamInstalled()
+		{
+			using RegistryKey? key = Registry.ClassesRoot.OpenSubKey(@"steam\Shell\Open\Command");
+			string[] parts = (key?.GetValue(null) as string ?? "").Split('"');
+			return parts.Length > 1 && File.Exists(parts[1]);
 		}
 
 		private bool Open(string target)
