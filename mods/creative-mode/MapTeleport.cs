@@ -8,6 +8,7 @@ namespace CreativeMode;
 
 /// <summary>
 /// マップをダブルクリックした場所 (またはキーを押したときのマウスの場所) へ動く。
+/// マップを開いていないときは、キーで、ゲームの画面のカーソルの位置へ動く。
 /// マップのダブルクリックは、ゲームでは使われていない (左はドラッグで移動、右はピン)
 /// </summary>
 internal static class MapTeleport
@@ -81,14 +82,31 @@ internal static class MapTeleport
 		if (new Rect2(Vector2.Zero, canvas.Size).HasPoint(at)) Teleport(game, map, canvas, at);
 	}
 
+	/// <summary>ふだんの画面で、カーソルの位置へ動く。フリーカメラの間は、カメラに映っている場所になる</summary>
+	public static void TeleportToCursor(TerraMachina.Game game)
+	{
+		if (Entry.World is not { } world) return;
+		Vector2 at = Entry.ToWorld(game, game.GetViewport().GetMousePosition());
+		Go(game, world, at.X, at.Y);
+	}
+
 	/// <summary>テレポーターの行き先・駅を選ぶマップか</summary>
 	private static bool Choosing(WorldMapUi map) => (int)Boarding.GetValue(map)! >= 0 || (int)Teleporter.GetValue(map)! >= 0;
 
 	private static void Teleport(TerraMachina.Game game, WorldMapUi map, Control canvas, Vector2 at)
 	{
 		if (Choosing(map)) return;
-		PlayerData p = Entry.Player!;
 		if (World.GetValue(canvas) is not WorldData world || Entry.World != world) return;
+		float scale = (float)Scale.GetValue(canvas)!;
+		if (scale <= 0f) return;
+		Vector2 tile = (Vector2)Center.GetValue(canvas)! + (at - canvas.Size / 2f) / scale;
+		Go(game, world, tile.X * world.CellSize, tile.Y * world.CellSize);
+	}
+
+	/// <summary>ワールドの座標 (px) へ動く</summary>
+	private static void Go(TerraMachina.Game game, WorldData world, float x, float y)
+	{
+		PlayerData p = Entry.Player!;
 		if (p.MountedVehicle || p.Transferring || p.RailRide != null || !p.Active)
 		{
 			Entry.Notice(Texts.TeleportBusy);
@@ -99,12 +117,7 @@ internal static class MapTeleport
 			Entry.Notice(Texts.NotInDungeon);
 			return;
 		}
-		float scale = (float)Scale.GetValue(canvas)!;
-		if (scale <= 0f) return;
-		Vector2 tile = (Vector2)Center.GetValue(canvas)! + (at - canvas.Size / 2f) / scale;
-		if (tile.X < 0f || tile.Y < 0f || tile.X >= world.TerrainWidth || tile.Y >= world.TerrainHeight) return;
-		float x = tile.X * world.CellSize;
-		float y = tile.Y * world.CellSize;
+		if (x < 0f || y < 0f || x >= world.TerrainWidth * world.CellSize || y >= world.TerrainHeight * world.CellSize) return;
 		if (!Loaded(world, x, y))
 		{
 			arrival = new Arrival(world.Id, new Vector2(x, y), arrival?.From ?? new Vector2(p.X, p.Y), Time.GetTicksMsec());

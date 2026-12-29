@@ -171,6 +171,7 @@ public static class Entry
 		}
 		else if (Bindings.Pressed(game.Controls, input, Bindings.Demolish) && Host && State.Available(Feature.Demolition) && !game.Ui.BlocksGameplay) overlay.ToggleDemolition();
 		else if (Bindings.Pressed(game.Controls, input, Bindings.Teleport) && game.Ui.MapOpen) Try(Feature.Teleport, () => MapTeleport.TeleportToMouse(game));
+		else if (Bindings.Pressed(game.Controls, input, Bindings.Teleport) && !game.Ui.BlocksGameplay && !menu.Visible) Try(Feature.Teleport, () => MapTeleport.TeleportToCursor(game));
 		else return false;
 		game.GetViewport().SetInputAsHandled();
 		return true;

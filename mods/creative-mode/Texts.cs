@@ -18,7 +18,7 @@ internal static class Texts
 	// 設定画面の「操作」
 	public static string MenuTitle => T("クリエイティブメニュー", "Creative menu");
 	public static string DemolishKey => T("破壊モード（クリエイティブ）", "Demolition mode (creative)");
-	public static string TeleportKey => T("マップでテレポート", "Map teleport (creative)");
+	public static string TeleportKey => T("カーソルの位置へテレポート", "Teleport to cursor (creative)");
 
 	// メニュー
 	public static string MenuHeading(string key) => T($"クリエイティブメニュー　（{Key(key)} / Esc で閉じる）", $"Creative menu  ({Key(key)} / Esc to close)");
