@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "warehouse.sort",
+  "version": "1.0.0",
+  "assembly": "Loader.dll",
+  "entryType": "ModLoader.Boot"
+}

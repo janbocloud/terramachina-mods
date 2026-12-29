@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>WarehouseSort</AssemblyName>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\shared\strata\Strata.cs" Link="Strata.cs" />
+  </ItemGroup>
+  <Import Project="..\..\shared\Mod.props" />
+</Project>

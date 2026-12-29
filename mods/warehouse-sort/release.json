@@ -1,0 +1,9 @@
+{
+  "name": { "ja": "倉庫の並べ替えと絞り込み", "en": "Warehouse Sort & Filter" },
+  "description": {
+    "ja": "倉庫の工業素材を、名前・個数・金属・階層の順に並べ替えます。原料は、種類・金属・ディメンション・階層で絞り込めます。",
+    "en": "Sort industrial materials in the warehouse by name, amount, metal or layer, and filter raw materials by type, metal, dimension and layer."
+  },
+  "game": ["v1.0.6"],
+  "saveSafe": true
+}

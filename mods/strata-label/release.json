@@ -1,0 +1,9 @@
+{
+  "name": { "ja": "採掘階層の表示", "en": "Strata Label" },
+  "description": {
+    "ja": "倉庫の原料の右上に、どのディメンションのどの階層で採れたものかを表示します。",
+    "en": "Shows which dimension and layer each raw material in the warehouse comes from."
+  },
+  "game": ["v1.0.6"],
+  "saveSafe": true
+}
