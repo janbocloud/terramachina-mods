@@ -8,6 +8,7 @@ internal static class Texts
 	private static string T(string ja, string en) => Localization.Locale == "ja" ? ja : en;
 
 	public static string SortButton(Order order) => T("並び順：", "Sort: ") + Name(order);
+	public static string BioButton(int count) => count == 0 ? SortButton(Order.Standard) : T($"並び順（{count}）", $"Sort ({count})");
 	public static string FilterButton(int count) => T("絞り込み", "Filter") + (count > 0 ? T($"（{count}）", $" ({count})") : "");
 	public static string Name(Order order) => order switch
 	{
@@ -17,6 +18,26 @@ internal static class Texts
 		Order.Metal => T("金属", "Metal"),
 		Order.Layer => T("階層", "Layer"),
 		_ => T("標準", "Default"),
+	};
+
+	public static string BioHint(int count) => count == 0 ? T("条件を選ぶと、上にあるものほど優先して並べます", "Pick conditions. Higher ones take priority") : T("上にある条件ほど優先します", "Higher conditions take priority");
+	public static string PressTitle => T("圧搾で採れる量", "Pressing output");
+	public static string OtherTitle => T("そのほか", "Other");
+	public static string Name(BioRule rule) => rule.Key == BioKey.Press ? T("圧搾：", "Pressing: ") + rule.Product.Name : Name(rule.Key);
+	public static string Name(BioKey key) => key switch
+	{
+		BioKey.Harvest => T("収穫数", "Harvest"),
+		BioKey.Growth => T("生育時間", "Growth time"),
+		BioKey.Liquid => T("必要な液体の量", "Liquid needed"),
+		BioKey.Amount => T("個数", "Amount in stock"),
+		BioKey.Variety => T("品種", "Variety"),
+		_ => T("名前", "Name"),
+	};
+	public static string Direction(BioRule rule) => rule.Key switch
+	{
+		BioKey.Growth => rule.Descending ? T("長い順", "Longest first") : T("短い順", "Shortest first"),
+		BioKey.Name or BioKey.Variety => rule.Descending ? T("降順", "Descending") : T("昇順", "Ascending"),
+		_ => rule.Descending ? T("多い順", "Most first") : T("少ない順", "Least first"),
 	};
 
 	public static string KindTitle => T("種類", "Type");

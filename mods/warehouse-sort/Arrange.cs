@@ -9,7 +9,7 @@ internal enum Order { Standard, Name, Most, Least, Metal, Layer }
 /// <summary>並び順と絞り込みの条件、それを当てる処理</summary>
 internal static class Arrange
 {
-	/// <summary>並び順は、画面を閉じても残す</summary>
+	/// <summary>バイオのほかのタブの並び順。画面を閉じても残す</summary>
 	public static Order Order;
 
 	// 絞り込みは、ゲームの検索欄と同じく、倉庫を閉じると外す。同じ項目の中は「どれか」、項目どうしは「すべて」に合うものを出す
@@ -36,6 +36,7 @@ internal static class Arrange
 	public static Material[] Apply(IReadOnlyList<Material> source, string category, TerraMachina.Game game, WorldData world)
 	{
 		SessionData data = game.Session.Data;
+		if (category == "bio") return BioSort.Apply(source, data, world);
 		Order order = Effective(category);
 		IEnumerable<Material> result = source;
 		Dictionary<Material, Raw> raws = new();

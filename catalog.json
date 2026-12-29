@@ -130,7 +130,7 @@
                  {
                      "id":  "warehouse.sort",
                      "folder":  "warehouse-sort",
-                     "version":  "1.0.0",
+                     "version":  "1.1.0",
                      "game":  [
                                   "v1.0.6"
                               ],
@@ -140,12 +140,12 @@
                                   "en":  "Warehouse Sort \u0026 Filter"
                               },
                      "description":  {
-                                         "ja":  "倉庫の工業素材を、名前・個数・金属・階層の順に並べ替えます。原料は、種類・金属・ディメンション・階層で絞り込めます。",
-                                         "en":  "Sort industrial materials in the warehouse by name, amount, metal or layer, and filter raw materials by type, metal, dimension and layer."
+                                         "ja":  "倉庫の工業素材を、名前・個数・金属・階層の順に並べ替えます。バイオは、圧搾で採れる量・収穫数・生育時間などを優先順位をつけて組み合わせられます。原料は、種類・金属・ディメンション・階層で絞り込めます。",
+                                         "en":  "Sort industrial materials in the warehouse by name, amount, metal or layer. Bio items can be sorted by several conditions in priority order, such as pressing output, harvest and growth time. Filter raw materials by type, metal, dimension and layer."
                                      },
                      "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/warehouse-sort",
-                     "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/warehouse-sort-1.0.0/warehouse-sort-1.0.0.zip",
-                     "sha256":  "dffd1c587693a3b82ffcc971b3b7ba878ba8966efb1dd5b7074663bbeb6fcca6"
+                     "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/warehouse-sort-1.1.0/warehouse-sort-1.1.0.zip",
+                     "sha256":  "49ba24cbe47f841d53ffa0f77bd04d2c8a4be09649a682165eeda98114cb94cb"
                  }
              ]
 }

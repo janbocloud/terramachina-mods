@@ -15,8 +15,8 @@ internal sealed class Toolbar
 	private readonly LineEdit search;
 	private readonly float searchWidth;
 	private readonly Button sort, filter;
-	private readonly PanelContainer sortPanel, filterPanel;
-	private readonly VBoxContainer sortRows, filterRows;
+	private readonly PanelContainer sortPanel, bioPanel, filterPanel;
+	private readonly VBoxContainer sortRows, bioRows, filterRows;
 	private readonly Label shown;
 	private string category = "";
 	private bool open;
@@ -31,10 +31,12 @@ internal sealed class Toolbar
 		sort = Opener("WarehouseSortButton", SortWidth);
 		filter = Opener("WarehouseFilterButton", FilterWidth);
 		(sortPanel, sortRows) = Panel("WarehouseSortPanel", SortWidth);
+		(bioPanel, bioRows) = Panel("WarehouseBioSortPanel", PanelWidth);
+		bioPanel.Position = new Vector2(Right - PanelWidth, Top + Height + 4f);
 		(filterPanel, filterRows) = Panel("WarehouseFilterPanel", PanelWidth);
 		filterPanel.Position = new Vector2(Right - PanelWidth, Top + Height + 4f);
 		shown = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		sort.Pressed += () => Toggle(sortPanel);
+		sort.Pressed += () => Toggle(category == "bio" ? bioPanel : sortPanel);
 		filter.Pressed += () => Toggle(filterPanel);
 	}
 
@@ -72,15 +74,22 @@ internal sealed class Toolbar
 		if (filter.Visible) right = Place(filter, right);
 		if (sort.Visible) right = Place(sort, right);
 		search.Size = new Vector2(Math.Min(searchWidth, right - Left), search.Size.Y);
-		if (sort.Visible) Set(sort, Texts.SortButton(Arrange.Effective(category)));
+		bool bio = category == "bio";
+		if (sort.Visible) Set(sort, bio ? Texts.BioButton(BioSort.Rules.Count) : Texts.SortButton(Arrange.Effective(category)));
 		if (filter.Visible)
 		{
 			Set(filter, Texts.FilterButton(Arrange.Conditions));
 			filter.SetPressedNoSignal(filterPanel.Visible || Arrange.Conditions > 0);
 		}
 		// 選択肢の折り返しは、幅が決まったあとに直る。その前の高さのまま残らないように、中身に合わせ続ける
-		if (filterPanel.Visible && filterPanel.Size.Y > filterPanel.GetCombinedMinimumSize().Y) filterPanel.ResetSize();
-		sort.SetPressedNoSignal(sortPanel.Visible || (sort.Visible && Arrange.Effective(category) != Order.Standard));
+		Fit(filterPanel);
+		Fit(bioPanel);
+		sort.SetPressedNoSignal(sortPanel.Visible || bioPanel.Visible || (sort.Visible && (bio ? BioSort.Rules.Count > 0 : Arrange.Effective(category) != Order.Standard)));
+	}
+
+	private static void Fit(PanelContainer panel)
+	{
+		if (panel.Visible && panel.Size.Y > panel.GetCombinedMinimumSize().Y) panel.ResetSize();
 	}
 
 	private static void Set(Button button, string text)
@@ -98,6 +107,7 @@ internal sealed class Toolbar
 	public void ListChanged()
 	{
 		if (GodotObject.IsInstanceValid(filterPanel) && filterPanel.Visible) FillFilter();
+		if (GodotObject.IsInstanceValid(bioPanel) && bioPanel.Visible) FillBio();
 	}
 
 	private void Toggle(PanelContainer panel)
@@ -110,6 +120,7 @@ internal sealed class Toolbar
 			sortPanel.Position = new Vector2(sort.Position.X, Top + Height + 4f);
 			FillSort();
 		}
+		else if (panel == bioPanel) FillBio();
 		else FillFilter();
 		panel.Show();
 		panel.ResetSize();
@@ -118,6 +129,7 @@ internal sealed class Toolbar
 	private void ClosePanels()
 	{
 		sortPanel.Hide();
+		bioPanel.Hide();
 		filterPanel.Hide();
 	}
 
@@ -136,6 +148,69 @@ internal sealed class Toolbar
 				Entry.Rebuild(Screen);
 			};
 		}
+	}
+
+	private void FillBio()
+	{
+		if (Screen.Game.Session.LocalPlayer is not { } player) return;
+		WorldData world = Screen.Game.Session.Data.Worlds[player.World];
+		List<BioRule> rules = BioSort.Rules;
+		Empty(bioRows);
+		HBoxContainer head = new();
+		bioRows.AddChild(head);
+		head.AddChild(new Label { Text = Texts.BioHint(rules.Count), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
+		Command(head, Texts.Clear, rules.Count > 0, rules.Clear);
+		for (int i = 0; i < rules.Count; i++)
+		{
+			int at = i;
+			BioRule rule = rules[i];
+			HBoxContainer row = new();
+			row.AddThemeConstantOverride("separation", 6);
+			bioRows.AddChild(row);
+			Label name = new() { Text = $"{i + 1}.  {Texts.Name(rule)}", VerticalAlignment = VerticalAlignment.Center, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true };
+			name.AddThemeFontSizeOverride("font_size", 16);
+			row.AddChild(name);
+			Command(row, Texts.Direction(rule), true, () => rules[at] = rule with { Descending = !rule.Descending }, 150f);
+			Command(row, "▲", i > 0, () => (rules[at - 1], rules[at]) = (rules[at], rules[at - 1]), 40f);
+			Command(row, "▼", i < rules.Count - 1, () => (rules[at + 1], rules[at]) = (rules[at], rules[at + 1]), 40f);
+			Command(row, "×", true, () => rules.RemoveAt(at), 40f);
+		}
+		Choices(Texts.PressTitle, BioSort.Products(Entry.Source, world).Select(p => BioRule.Default(BioKey.Press, p)), rule => rule.Product.Name);
+		Choices(Texts.OtherTitle, Enum.GetValues<BioKey>().Where(k => k != BioKey.Press).Select(k => BioRule.Default(k)), rule => Texts.Name(rule.Key));
+	}
+
+	/// <summary>押すと条件を末尾に足し、もう一度押すと外す</summary>
+	private void Choices(string title, IEnumerable<BioRule> choices, Func<BioRule, string> name)
+	{
+		BioRule[] all = choices.ToArray();
+		if (all.Length == 0) return;
+		HFlowContainer chips = ChipRow(bioRows, title);
+		foreach (BioRule choice in all)
+		{
+			bool used = BioSort.Rules.Any(choice.Same);
+			Button chip = Chip(chips, name(choice), used);
+			chip.Disabled = !used && BioSort.Rules.Count >= BioSort.MaxRules;
+			chip.Pressed += () => ChangeBio(() =>
+			{
+				if (BioSort.Rules.RemoveAll(choice.Same) == 0) BioSort.Rules.Add(choice);
+			});
+		}
+	}
+
+	private void Command(Node parent, string text, bool enabled, Action change, float width = 0f)
+	{
+		Button button = Chip(parent, text, false);
+		button.ToggleMode = false;
+		button.Disabled = !enabled;
+		button.CustomMinimumSize = new Vector2(width, 32f);
+		button.Pressed += () => ChangeBio(change);
+	}
+
+	private void ChangeBio(Action change)
+	{
+		change();
+		Entry.SaveOrder();
+		Entry.Rebuild(Screen);
 	}
 
 	private void FillFilter()
@@ -168,17 +243,7 @@ internal sealed class Toolbar
 	{
 		T[] choices = values.Concat(selected).Distinct().OrderBy(order).ToArray();
 		if (choices.Length == 0) return;
-		HBoxContainer row = new();
-		row.AddThemeConstantOverride("separation", 10);
-		filterRows.AddChild(row);
-		Label label = new() { Text = title, CustomMinimumSize = new Vector2(130f, 32f), VerticalAlignment = VerticalAlignment.Center, SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
-		label.AddThemeColorOverride("font_color", new Color("d4b580"));
-		label.AddThemeFontSizeOverride("font_size", 16);
-		row.AddChild(label);
-		HFlowContainer chips = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		chips.AddThemeConstantOverride("h_separation", 6);
-		chips.AddThemeConstantOverride("v_separation", 6);
-		row.AddChild(chips);
+		HFlowContainer chips = ChipRow(filterRows, title);
 		foreach (T value in choices)
 		{
 			Chip(chips, name(value), selected.Contains(value)).Pressed += () =>
@@ -187,6 +252,22 @@ internal sealed class Toolbar
 				Entry.Rebuild(Screen);
 			};
 		}
+	}
+
+	private static HFlowContainer ChipRow(Node parent, string title)
+	{
+		HBoxContainer row = new();
+		row.AddThemeConstantOverride("separation", 10);
+		parent.AddChild(row);
+		Label label = new() { Text = title, CustomMinimumSize = new Vector2(130f, 32f), VerticalAlignment = VerticalAlignment.Center, SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
+		label.AddThemeColorOverride("font_color", new Color("d4b580"));
+		label.AddThemeFontSizeOverride("font_size", 16);
+		row.AddChild(label);
+		HFlowContainer chips = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+		chips.AddThemeConstantOverride("h_separation", 6);
+		chips.AddThemeConstantOverride("v_separation", 6);
+		row.AddChild(chips);
+		return chips;
 	}
 
 	private static void Empty(Node parent)

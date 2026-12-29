@@ -11,7 +11,7 @@
 | [slot-extension](mods/slot-extension/README.md) | スロット 1～10 をページで切り替えて、持ち物の 60 マスすべてを、持ち物の画面を開かずに使えるようにする | v1.0.6 |
 | [strata-label](mods/strata-label/README.md) | 倉庫の原料の右上に、どのディメンションのどの階層で採れたものかを表示する | v1.0.6 |
 | [terramachina-wiki-mod](mods/terramachina-wiki-mod/README.md) | 攻略サイトの「植物の圧搾量」で読み込むファイルを、ゲームから書き出す | v1.0.5・v1.0.6 |
-| [warehouse-sort](mods/warehouse-sort/README.md) | 倉庫の工業素材を並べ替え、原料を種類・金属・ディメンション・階層で絞り込めるようにする | v1.0.6 |
+| [warehouse-sort](mods/warehouse-sort/README.md) | 倉庫の工業素材を並べ替え（バイオは条件の組み合わせ）、原料を種類・金属・ディメンション・階層で絞り込めるようにする | v1.0.6 |
 
 MOD は、[MOD 管理ツール](manager/README.md)（Windows のアプリ）で入れられる。
 ダウンロードは [Releases](https://github.com/janbocloud/terramachina-mods/releases) から。

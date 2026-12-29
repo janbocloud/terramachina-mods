@@ -146,13 +146,17 @@ public static class Entry
 	private static void LoadOrder()
 	{
 		using ConfigFile config = new();
-		if (config.Load(ConfigPath) == Error.Ok && Enum.TryParse(config.GetValue("warehouse", "order", "").AsString(), out Order order) && Enum.IsDefined(order)) Arrange.Order = order;
+		if (config.Load(ConfigPath) != Error.Ok) return;
+		if (Enum.TryParse(config.GetValue("warehouse", "order", "").AsString(), out Order order) && Enum.IsDefined(order)) Arrange.Order = order;
+		if (config.HasSectionKey("warehouse", "bio")) BioSort.Load(config.GetValue("warehouse", "bio", "").AsString());
+		else BioSort.LoadOld(Arrange.Order);
 	}
 
 	internal static void SaveOrder()
 	{
 		using ConfigFile config = new();
 		config.SetValue("warehouse", "order", Arrange.Order.ToString());
+		config.SetValue("warehouse", "bio", BioSort.Save());
 		config.Save(ConfigPath);
 	}
 }
