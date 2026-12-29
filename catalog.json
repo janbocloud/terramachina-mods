@@ -29,7 +29,7 @@
                  {
                      "id":  "creative.mode",
                      "folder":  "creative-mode",
-                     "version":  "1.1.0",
+                     "version":  "1.2.0",
                      "game":  [
                                   "v1.0.6"
                               ],
@@ -43,8 +43,8 @@
                                          "en":  "Adds a creative menu to the saves you choose: take out any item, fly freely, demolish areas, unlock all research and more. Achievements are disabled in those saves."
                                      },
                      "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/creative-mode",
-                     "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/creative-mode-1.1.0/creative-mode-1.1.0.zip",
-                     "sha256":  "fe03f6a44f60185639da77a226dd0bafc1decac7ce2f4500ffaf458907c45b4e"
+                     "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/creative-mode-1.2.0/creative-mode-1.2.0.zip",
+                     "sha256":  "17e28ddfb258f94db1e1021432bc1017eccfcab1aaab2a3a65e61d6c0f2769ff"
                  },
                  {
                      "id":  "save.copy",
@@ -87,6 +87,26 @@
                      "sha256":  "51ec81d9686977e23f738cc59323fa09b8a40d8afaae0c8052eacb5fc0953ec3"
                  },
                  {
+                     "id":  "strata.label",
+                     "folder":  "strata-label",
+                     "version":  "1.0.0",
+                     "game":  [
+                                  "v1.0.6"
+                              ],
+                     "saveSafe":  true,
+                     "name":  {
+                                  "ja":  "採掘階層の表示",
+                                  "en":  "Strata Label"
+                              },
+                     "description":  {
+                                         "ja":  "倉庫の原料の右上に、どのディメンションのどの階層で採れたものかを表示します。",
+                                         "en":  "Shows which dimension and layer each raw material in the warehouse comes from."
+                                     },
+                     "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/strata-label",
+                     "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/strata-label-1.0.0/strata-label-1.0.0.zip",
+                     "sha256":  "99374f10801243edf6d71257d47a9459c702d7ab244ba6cb8552e40226907038"
+                 },
+                 {
                      "id":  "terramachina.wiki",
                      "folder":  "terramachina-wiki-mod",
                      "version":  "1.0.0",
@@ -106,6 +126,26 @@
                      "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/terramachina-wiki-mod",
                      "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/terramachina-wiki-mod-1.0.0/terramachina-wiki-mod-1.0.0.zip",
                      "sha256":  "fddc6336a582113f951cf58036246382819bfffe316bef8a2d6dcbb5de3c7ac9"
+                 },
+                 {
+                     "id":  "warehouse.sort",
+                     "folder":  "warehouse-sort",
+                     "version":  "1.0.0",
+                     "game":  [
+                                  "v1.0.6"
+                              ],
+                     "saveSafe":  true,
+                     "name":  {
+                                  "ja":  "倉庫の並べ替えと絞り込み",
+                                  "en":  "Warehouse Sort \u0026 Filter"
+                              },
+                     "description":  {
+                                         "ja":  "倉庫の工業素材を、名前・個数・金属・階層の順に並べ替えます。原料は、種類・金属・ディメンション・階層で絞り込めます。",
+                                         "en":  "Sort industrial materials in the warehouse by name, amount, metal or layer, and filter raw materials by type, metal, dimension and layer."
+                                     },
+                     "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/warehouse-sort",
+                     "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/warehouse-sort-1.0.0/warehouse-sort-1.0.0.zip",
+                     "sha256":  "dffd1c587693a3b82ffcc971b3b7ba878ba8966efb1dd5b7074663bbeb6fcca6"
                  }
              ]
 }
