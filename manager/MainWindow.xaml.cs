@@ -22,18 +22,23 @@ namespace ModManager
 		private const string SteamLink = "steam://rungameid/" + SteamId, AuthorPage = "https://janbocloud.com/";
 		private readonly ModStore store;
 		private readonly Source source;
-		private readonly string languageFile;
+		private readonly string languageFile, skipFile, exe;
+		private readonly Func<bool> restart;
 		private Catalog? catalog;
 		private Func<string> footer = () => "";
 		private Func<string>? notice;
 		private string noticeBrush = "Teal";
-		private bool busy, running;
+		private bool busy, running, updateFailed;
 		private string reportTarget = "";
 		private List<InstalledMod> reportMods = new List<InstalledMod>();
 		private TaskCompletionSource<bool>? answer;
 
-		public MainWindow(string mods, string data, string repository, string? catalogFolder, string? language, string? steam)
+		public MainWindow(string mods, string data, string repository, string? catalogFolder, string? language, string? steam, string exe, Func<bool> restart, bool updated)
 		{
+			this.exe = exe;
+			this.restart = restart;
+			skipFile = Path.Combine(data, "skipped-manager.txt");
+			if (updated) Say("Teal", () => Texts.Get("DoneManager", ManagerVersion()));
 			languageFile = Path.Combine(data, "language.txt");
 			language ??= Try(() => File.Exists(languageFile) ? File.ReadAllText(languageFile).Trim() : null);
 			Texts.Use(language);
@@ -55,7 +60,9 @@ namespace ModManager
 			Loaded += async (_, _) =>
 			{
 				await Run(null, () => { store.Recover(); return ""; });
-				await Reload(false);
+				bool loaded = await Reload(false);
+				// ほかの操作やお知らせの途中では聞かない (ボタンは出る)
+				if (loaded && !busy && notice == null && OfferManager()) Work(UpdateManager);
 			};
 			var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
 			timer.Tick += (_, _) =>
@@ -99,11 +106,10 @@ namespace ModManager
 			AddButton.IsEnabled = !running;
 			FolderButton.Content = Texts.Get("Folder");
 			Footer.Text = footer();
-			string version = ManagerVersion();
-			bool update = catalog != null && catalog.ManagerVersion.Length > 0 && Manifest.Compare(catalog.ManagerVersion, version) > 0;
-			VersionText.Text = "v" + version;
+			bool update = NewManager();
+			VersionText.Text = "v" + ManagerVersion();
 			ManagerButton.Visibility = update ? Visibility.Visible : Visibility.Collapsed;
-			if (update) ManagerButton.Content = Texts.Get("GetManager", catalog!.ManagerVersion);
+			if (update) ManagerButton.Content = Texts.Get(CanUpdateManager() ? "UpdateManager" : "GetManager", catalog!.ManagerVersion);
 
 			string text = running ? Texts.Get("Running") : notice?.Invoke() ?? "";
 			Notice.Visibility = text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -200,7 +206,7 @@ namespace ModManager
 			AskButtons.Visibility = Visibility.Visible;
 			YesButton.Content = yes;
 			NoButton.Content = Texts.Get("Cancel");
-			// 押し間違えで進まないように、はじめは「やめる」を選んでおく
+			// 押し間違えで進まないように、はじめは「キャンセル」を選んでおく
 			NoButton.Focus();
 			answer = new TaskCompletionSource<bool>();
 			try
@@ -230,7 +236,7 @@ namespace ModManager
 		}
 
 		/// <summary>時間のかかる作業を、画面を止めずに行う。失敗したら理由を出して null を返す</summary>
-		private async Task<T?> Run<T>(Func<string>? title, Func<T> work) where T : class
+		private async Task<T?> Run<T>(Func<string>? title, Func<T> work, Action<ModException>? failed = null) where T : class
 		{
 			if (title != null)
 			{
@@ -245,6 +251,7 @@ namespace ModManager
 			}
 			catch (ModException error)
 			{
+				failed?.Invoke(error);
 				Say("Red", () => Texts.Get(error));
 			}
 			catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -278,16 +285,18 @@ namespace ModManager
 
 		/* ---- 操作 ---- */
 
-		private async Task Reload(bool asked)
+		private async Task<bool> Reload(bool asked)
 		{
 			footer = () => Texts.Get("Loading");
 			Footer.Text = footer();
 			RefreshButton.IsEnabled = false;
+			bool loaded = false;
 			try
 			{
 				catalog = await source.Load();
 				string time = DateTime.Now.ToString("HH:mm");
 				footer = () => Texts.Get("Loaded", time);
+				loaded = true;
 			}
 			catch (Exception error) when (error is ModException or IOException or UnauthorizedAccessException)
 			{
@@ -297,9 +306,67 @@ namespace ModManager
 			}
 			RefreshButton.IsEnabled = true;
 			if (!busy) Render();
+			return loaded;
 		}
 
-		private void Check(object sender, RoutedEventArgs e) => Work(() => Reload(true));
+		private void Check(object sender, RoutedEventArgs e) => Work(async () =>
+		{
+			if (await Reload(true) && OfferManager()) await UpdateManager();
+		});
+
+		/* ---- 管理ツールの更新 ---- */
+
+		private bool NewManager() => catalog != null && catalog.ManagerVersion.Length > 0 && Manifest.Compare(catalog.ManagerVersion, ManagerVersion()) > 0;
+
+		// 入れ替えられなかったときは、配布ページを開くボタンに戻す
+		private bool CanUpdateManager() => catalog!.ManagerUrl.Length > 0 && !updateFailed;
+
+		// 一度キャンセルした版は、自動では聞かない
+		private bool OfferManager() => NewManager() && CanUpdateManager() && Try(() => File.Exists(skipFile) ? File.ReadAllText(skipFile).Trim() : null) != catalog!.ManagerVersion;
+
+		private async Task UpdateManager()
+		{
+			string version = catalog!.ManagerVersion, url = catalog.ManagerUrl, sha256 = catalog.ManagerSha256;
+			if (!await Ask(Texts.Get("AskManager", version), Texts.Get("AskManagerText", ManagerVersion()), Texts.Get("Update")))
+			{
+				Try(() =>
+				{
+					Directory.CreateDirectory(Path.GetDirectoryName(skipFile)!);
+					File.WriteAllText(skipFile, version);
+					return "";
+				});
+				return;
+			}
+			var progress = new Progress<double>(value =>
+			{
+				Progress.IsIndeterminate = false;
+				Progress.Value = value;
+			});
+			string? done = await Run(() => Texts.Get("Downloading", Texts.Get("ManagerName")), () =>
+			{
+				string file = SelfUpdate.NewFile(exe);
+				try
+				{
+					source.Download(url, sha256, file, progress).GetAwaiter().GetResult();
+					// 版の違う exe に入れ替えると、開くたびに更新を聞いてしまう
+					if (AssemblyName.GetAssemblyName(file).Version.ToString(3) != version) throw new ModException("BadHash");
+					SelfUpdate.Swap(exe);
+					if (restart()) return "";
+					SelfUpdate.Undo(exe);
+					throw new ModException("UpdateError", "");
+				}
+				catch (Exception error) when (error is IOException or UnauthorizedAccessException or BadImageFormatException)
+				{
+					throw new ModException("UpdateError", "\n" + error.Message);
+				}
+				catch (ModException error) when (error.Reason != "UpdateError")
+				{
+					if (File.Exists(file)) File.Delete(file);
+					throw;
+				}
+			}, error => updateFailed = error.Reason == "UpdateError");
+			if (done != null) Application.Current.Shutdown();
+		}
 
 		private static Card CardOf(object sender) => (Card)((FrameworkElement)sender).DataContext;
 
@@ -320,7 +387,7 @@ namespace ModManager
 					try
 					{
 						if (GameRunning()) throw new ModException("GameRunning");
-						source.Download(mod, file, progress).GetAwaiter().GetResult();
+						source.Download(mod.Url, mod.Sha256, file, progress).GetAwaiter().GetResult();
 						using ModStore.Staged staged = store.Stage(file, mod.Folder);
 						// 一覧と違う MOD が入った zip は入れない
 						if (staged.Manifest.Id != mod.Id || staged.Manifest.Version != mod.Version) throw new ModException("BadHash");
@@ -475,7 +542,11 @@ namespace ModManager
 
 		private void OpenPage(object sender, RoutedEventArgs e) => Open(Wiki.ModPage(CardOf(sender).Source!.Folder, Texts.Japanese));
 
-		private void OpenManager(object sender, RoutedEventArgs e) => Open(catalog!.ManagerPage);
+		private void OpenManager(object sender, RoutedEventArgs e)
+		{
+			if (CanUpdateManager()) Work(UpdateManager);
+			else Open(catalog!.ManagerPage);
+		}
 
 		private void Play(object sender, RoutedEventArgs e)
 		{

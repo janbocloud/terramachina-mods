@@ -55,15 +55,15 @@ namespace ModManager.Core
 			return catalog;
 		}
 
-		/// <summary>zip を取り、SHA-256 が一覧と同じときだけ残す</summary>
-		public async Task Download(CatalogMod mod, string path, IProgress<double>? progress)
+		/// <summary>ファイルを取り、SHA-256 が一覧と同じときだけ残す</summary>
+		public async Task Download(string url, string sha256, string path, IProgress<double>? progress)
 		{
-			string from = folder != null ? Path.Combine(folder, Path.GetFileName(new Uri(mod.Url).LocalPath)) : mod.Url;
+			string from = folder != null ? Path.Combine(folder, Path.GetFileName(new Uri(url).LocalPath)) : url;
 			await Fetch(from, path, MaxZip, 300, progress).ConfigureAwait(false);
 			string found;
 			using (var sha = SHA256.Create())
 			using (FileStream file = File.OpenRead(path)) found = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "").ToLowerInvariant();
-			if (found == mod.Sha256) return;
+			if (found == sha256) return;
 			File.Delete(path);
 			throw new ModException("BadHash");
 		}

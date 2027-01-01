@@ -18,7 +18,8 @@ namespace ModManager.Core
 	{
 		public const int Schema = 1;
 		public List<CatalogMod> Mods = new List<CatalogMod>();
-		public string ManagerVersion = "", ManagerPage = "";
+		/// <summary>ManagerUrl と ManagerSha256 は、1.2.1 までの一覧では空</summary>
+		public string ManagerVersion = "", ManagerPage = "", ManagerUrl = "", ManagerSha256 = "";
 
 		/// <param name="allowed">受け付ける URL (配布元のリポジトリの中だけ)</param>
 		public static Catalog Parse(string text, Func<string, bool> allowed)
@@ -47,7 +48,9 @@ namespace ModManager.Core
 				{
 					result.ManagerVersion = manager.Text("version");
 					result.ManagerPage = manager.Text("page");
-					if (!allowed(result.ManagerPage)) throw new ModException("BadCatalog");
+					result.ManagerUrl = manager.Text("url");
+					result.ManagerSha256 = manager.Text("sha256").ToLowerInvariant();
+					if (!allowed(result.ManagerPage) || (result.ManagerUrl.Length > 0 && (!allowed(result.ManagerUrl) || !Regex.IsMatch(result.ManagerSha256, "^[0-9a-f]{64}$")))) throw new ModException("BadCatalog");
 				}
 				return result;
 			}

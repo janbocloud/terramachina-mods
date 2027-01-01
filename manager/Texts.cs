@@ -36,7 +36,7 @@ namespace ModManager
 			["LanguageAuto"] = ("PC と同じ", "Same as this PC"),
 			["HelpTitle"] = ("使い方", "How to use"),
 			["HelpInstallName"] = ("導入・更新", "Install and update"),
-			["HelpInstall"] = ("一覧の「導入」を押すと、MOD を導入できます。\n新しい版があるときは「更新」が表示されます。「更新を確認」を押すと、一覧を読み込み直します。", "Press \"Install\" in the list to add a MOD.\n\"Update\" appears when a new version is out. \"Check for updates\" reloads the list."),
+			["HelpInstall"] = ("一覧の「導入」を押すと、MOD を導入できます。\n新しい版があるときは「更新」が表示されます。「更新を確認」を押すと、一覧を読み込み直します。\n管理ツールの新しい版があるときは、起動時に確認メッセージが表示されます。", "Press \"Install\" in the list to add a MOD.\n\"Update\" appears when a new version is out. \"Check for updates\" reloads the list.\nWhen a new version of this manager is out, you are asked at startup."),
 			["HelpSwitchName"] = ("有効・無効", "On and off"),
 			["HelpSwitch"] = ("スイッチをオフにすると、MOD を削除せずに無効にできます。", "Turn the switch off to keep a MOD without the game loading it."),
 			["HelpRemoveName"] = ("削除", "Remove"),
@@ -95,7 +95,12 @@ namespace ModManager
 			["Loading"] = ("配布中の MOD を確認しています…", "Checking available MODs…"),
 			["Loaded"] = ("配布中の MOD を確認しました（{0}）", "Available MODs checked ({0})"),
 			["OldList"] = ("前回確認した一覧を表示しています。", "Showing the last list that was loaded."),
-			["GetManager"] = ("管理ツール {0} を入手", "Get manager {0}"),
+			["GetManager"] = ("管理ツールを入手（{0}）", "Get manager ({0})"),
+			["ManagerName"] = ("管理ツール", "the manager"),
+			["UpdateManager"] = ("管理ツールを {0} に更新", "Update manager to {0}"),
+			["AskManager"] = ("管理ツールを {0} に更新しますか？", "Update the manager to {0}?"),
+			["AskManagerText"] = ("現在の版は {0} です。\n更新すると、管理ツールを自動で開き直します。", "You have version {0}.\nThe manager will reopen by itself after the update."),
+			["DoneManager"] = ("管理ツールを {0} に更新しました。", "Updated the manager to {0}."),
 			["Working"] = ("作業中…", "Working…"),
 			["Downloading"] = ("{0} をダウンロードしています…", "Downloading {0}…"),
 			["Checking"] = ("zip を確認しています…", "Checking the zip…"),
@@ -133,6 +138,7 @@ namespace ModManager
 			["ManifestSchema"] = ("mod.json の形式に対応していません。", "This mod.json format is not supported."),
 			["MissingFile"] = ("MOD に必要なファイルがありません：{0}", "The MOD is missing a file: {0}"),
 			["Duplicate"] = ("同じ ID（{0}）の MOD が、ほかにも導入されています。どちらか一方を削除してください。", "Another MOD with the same ID ({0}) is installed. Remove one of them."),
+			["UpdateError"] = ("管理ツールを更新できませんでした。「管理ツールを入手」から配布ページを開き、ダウンロードした exe に置き換えてください。{0}", "Could not update the manager. Open the download page with \"Get manager\" and replace the exe yourself.{0}"),
 			["FileError"] = ("ファイルを変更できませんでした。ほかのソフトで開いていないか確認してください。\n{0}", "Could not change the files. Check that no other program is using them.\n{0}")
 		};
 	}

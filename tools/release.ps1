@@ -3,7 +3,7 @@
     powershell -ExecutionPolicy Bypass -File tools\release.ps1
 
   - 公開先は Directory.Build.props の GitHubRepository。-Repo でも指定できる
-  - catalog.json に同じ版がある MOD は、もう公開したものとして作り直さない (作り直すと SHA-256 が変わり、入れられなくなるため)。
+  - catalog.json に同じ版がある MOD と管理ツールは、もう公開したものとして作り直さない (作り直すと SHA-256 が変わり、入れられなくなるため)。
     公開する前に作り直すときは -Rebuild を付ける
 #>
 param([string]$Repo = '', [string]$Out = '', [string]$Catalog = '', [switch]$Rebuild)
@@ -25,7 +25,12 @@ function Build-Project([string]$path, [string[]]$more) {
 function Get-Sha([string]$path) { (Get-FileHash $path -Algorithm SHA256).Hash.ToLowerInvariant() }
 
 $old = @{}
-if (Test-Path $Catalog) { foreach ($m in (Get-Content $Catalog -Raw -Encoding UTF8 | ConvertFrom-Json).mods) { $old[$m.id] = $m } }
+$oldManager = $null
+if (Test-Path $Catalog) {
+  $before = Get-Content $Catalog -Raw -Encoding UTF8 | ConvertFrom-Json
+  $oldManager = $before.manager
+  foreach ($m in $before.mods) { $old[$m.id] = $m }
+}
 New-Item -ItemType Directory -Force $Out | Out-Null
 $mods = @(); $files = @()
 
@@ -67,20 +72,31 @@ foreach ($dir in Get-ChildItem "$root\mods" -Directory | Sort-Object Name) {
   }
 }
 
-Build-Project "$root\manager\ModManager.csproj" @()
-$exe = Join-Path $Out 'TerraMachinaModManager.exe'
-Copy-Item "$root\manager\bin\Release\net48\TerraMachinaModManager.exe" $exe -Force
-$version = [Reflection.AssemblyName]::GetAssemblyName($exe).Version.ToString(3)
-$files += [pscustomobject]@{ Tag = "manager-$version"; File = $exe; Sha256 = (Get-Sha $exe) }
+$version = ([xml](Get-Content "$root\manager\ModManager.csproj" -Raw -Encoding UTF8)).SelectSingleNode('//Version').InnerText.Trim()
+if ($oldManager -and $oldManager.version -eq $version -and -not $Rebuild) {
+  # 作り直すと SHA-256 が変わり、自動更新できなくなる
+  $manager = $oldManager
+  "そのまま: manager-$version (公開済み)"
+} else {
+  Build-Project "$root\manager\ModManager.csproj" @()
+  $exe = Join-Path $Out 'TerraMachinaModManager.exe'
+  Copy-Item "$root\manager\bin\Release\net48\TerraMachinaModManager.exe" $exe -Force
+  $sha = Get-Sha $exe
+  $manager = [ordered]@{
+    version = $version; page = "https://github.com/$Repo/releases/tag/manager-$version"
+    url = "https://github.com/$Repo/releases/download/manager-$version/TerraMachinaModManager.exe"; sha256 = $sha
+  }
+  $files += [pscustomobject]@{ Tag = "manager-$version"; File = $exe; Sha256 = $sha }
+}
 if (Test-Path "$Out\stage") { Remove-Item "$Out\stage" -Recurse -Force }
 
-$body = [ordered]@{ schemaVersion = 1; manager = [ordered]@{ version = $version; page = "https://github.com/$Repo/releases/tag/manager-$version" }; mods = $mods }
+$body = [ordered]@{ schemaVersion = 1; manager = $manager; mods = $mods }
 [IO.File]::WriteAllText($Catalog, ($body | ConvertTo-Json -Depth 8) + "`n", (New-Object Text.UTF8Encoding $false))
 
 # 配布物に、PC のフォルダ名や利用者名が残っていないかを見る
 # (利用者名は公開先の名前と同じことがあるので、フォルダ名の形で探す)
 $words = @("Users\$env:USERNAME", "Users/$env:USERNAME", $root, $root.Replace('\', '/'))
-$checks = @($files.File) + $Catalog
+$checks = @($files | ForEach-Object { $_.File }) + $Catalog
 foreach ($path in $checks) {
   $streams = if ($path -like '*.zip') { $z = [IO.Compression.ZipFile]::OpenRead($path); $z.Entries | ForEach-Object { $m = New-Object IO.MemoryStream; $s = $_.Open(); $s.CopyTo($m); $s.Dispose(); , $m.ToArray() }; $z.Dispose() } else { , [IO.File]::ReadAllBytes($path) }
   foreach ($bytes in $streams) {

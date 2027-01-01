@@ -33,6 +33,38 @@ try
 	bool NoWork() => !Directory.Exists(store.Work);
 
 	Check("攻略サイトの MOD のページ", Wiki.ModPage("save-copy", true) == "https://terra-machina.janbocloud.com/mods/save-copy/" && Wiki.ModPage("save-copy", false) == "https://terra-machina.janbocloud.com/en/mods/save-copy/");
+	string Hash(char c) => new string(c, 64);
+	string ManagerJson(string more) => "{\"schemaVersion\":1,\"mods\":[],\"manager\":{\"version\":\"9.0.0\",\"page\":\"https://ok/p\"" + more + "}}";
+	Catalog ReadManager(string more) => Catalog.Parse(ManagerJson(more), u => u.StartsWith("https://ok/"));
+	Check("管理ツールの URL のない一覧", ReadManager("").ManagerUrl == "");
+	Check("管理ツールの URL のある一覧", ReadManager(",\"url\":\"https://ok/a.exe\",\"sha256\":\"" + Hash('A') + "\"") is { ManagerUrl: "https://ok/a.exe" } m && m.ManagerSha256 == Hash('a'));
+	Check("配布元の外の管理ツール", Reason(() => ReadManager(",\"url\":\"https://ng/a.exe\",\"sha256\":\"" + Hash('a') + "\"")) == "BadCatalog");
+	Check("SHA-256 のない管理ツール", Reason(() => ReadManager(",\"url\":\"https://ok/a.exe\"")) == "BadCatalog");
+
+	string app = Path.Combine(root, "app.exe");
+	string AppState() => string.Join(",", new[] { app, SelfUpdate.NewFile(app), SelfUpdate.OldFile(app) }.Select(f => File.Exists(f) ? File.ReadAllText(f) : "-"));
+	File.WriteAllText(app, "1");
+	File.WriteAllText(SelfUpdate.NewFile(app), "2");
+	SelfUpdate.Swap(app);
+	Check("exe の入れ替え", AppState() == "2,-,1");
+	SelfUpdate.Undo(app);
+	Check("exe を戻す", AppState() == "1,-,-");
+	File.WriteAllText(SelfUpdate.NewFile(app), "2");
+	SelfUpdate.Swap(app);
+	// 実行中の exe と同じで、名前は変えられるが消せない状態
+	using (new FileStream(app, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete)) SelfUpdate.Undo(app);
+	Check("使用中の exe でも戻す", File.ReadAllText(app) == "1" && !File.Exists(SelfUpdate.OldFile(app)));
+	SelfUpdate.Clean(app, 1);
+	bool failedSwap = false;
+	try { SelfUpdate.Swap(app); } catch (IOException) { failedSwap = true; }
+	Check("新しい exe がないときは元のまま", failedSwap && AppState() == "1,-,-");
+	File.WriteAllText(SelfUpdate.NewFile(app), "2");
+	SelfUpdate.Swap(app);
+	SelfUpdate.Clean(app, 1);
+	Check("入れ替えの残りを消す", AppState() == "2,-,-");
+	File.Delete(app);
+	Check("開き直すときの引数", SelfUpdate.Arguments(new[] { "--mods", "C:\\a b\\" }) == "\"--mods\" \"C:\\a b\\\\\"");
+
 	Check("空", State() == "");
 	Add(Zip(("a-mod/mod.json", Json("a.mod", "1.0.0")), ("a-mod/x/y.txt", "1")));
 	Check("フォルダ入りの zip", State() == "a-mod:a.mod@1.0.0" && File.Exists(Path.Combine(store.Mods, "a-mod", "x", "y.txt")) && NoWork());
@@ -149,13 +181,13 @@ try
 		Check("一覧なし", Reason(() => source.Load().GetAwaiter().GetResult()) == "Offline" && source.Cached() == null);
 		Check("一覧", Load(List(Entry(hash))) == "" && source.Cached()!.Mods[0].Name["ja"] == "試し");
 		CatalogMod mod = source.Cached()!.Mods[0];
-		source.Download(mod, to, null).GetAwaiter().GetResult();
+		source.Download(mod.Url, mod.Sha256, to, null).GetAwaiter().GetResult();
 		Check("取得", File.Exists(to));
 		Check("新しい形式の一覧", Load(List("", 2)) == "NewCatalog");
 		Check("壊れた一覧", new[] { "", "{", "[]", "{}", List(Entry("xx")), List(Entry(hash, folder: "..")), List(Entry(hash) + "," + Entry(hash)) }.All(t => Load(t) == "BadCatalog"));
 		Check("壊れた一覧のあとも、前の一覧が残る", source.Cached()!.Mods.Count == 1);
 		mod.Sha256 = new string('0', 64);
-		Check("SHA-256 違い", Reason(() => source.Download(mod, to, null).GetAwaiter().GetResult()) == "BadHash" && !File.Exists(to));
+		Check("SHA-256 違い", Reason(() => source.Download(mod.Url, mod.Sha256, to, null).GetAwaiter().GetResult()) == "BadHash" && !File.Exists(to));
 	}
 	using (var source = new Source("o/r", cache))
 	{
