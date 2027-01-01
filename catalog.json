@@ -1,8 +1,10 @@
 {
     "schemaVersion":  1,
     "manager":  {
-                    "version":  "1.2.1",
-                    "page":  "https://github.com/janbocloud/terramachina-mods/releases/tag/manager-1.2.1"
+                    "version":  "1.2.2",
+                    "page":  "https://github.com/janbocloud/terramachina-mods/releases/tag/manager-1.2.2",
+                    "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/manager-1.2.2/TerraMachinaModManager.exe",
+                    "sha256":  "d1ba233c0f892776038c9c7ae29675eb0e1d1a6720dacfc03882a0393e771a86"
                 },
     "mods":  [
                  {
