@@ -32,6 +32,7 @@ try
 	string State() => string.Join(" ", store.List().Select(m => $"{m.Folder}:{m.Id}@{m.Version}{(m.Active ? "" : "-")}{m.Problem?.Reason}"));
 	bool NoWork() => !Directory.Exists(store.Work);
 
+	Check("攻略サイトの MOD のページ", Wiki.ModPage("save-copy", true) == "https://terra-machina.janbocloud.com/mods/save-copy/" && Wiki.ModPage("save-copy", false) == "https://terra-machina.janbocloud.com/en/mods/save-copy/");
 	Check("空", State() == "");
 	Add(Zip(("a-mod/mod.json", Json("a.mod", "1.0.0")), ("a-mod/x/y.txt", "1")));
 	Check("フォルダ入りの zip", State() == "a-mod:a.mod@1.0.0" && File.Exists(Path.Combine(store.Mods, "a-mod", "x", "y.txt")) && NoWork());

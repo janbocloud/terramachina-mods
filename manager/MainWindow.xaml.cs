@@ -19,7 +19,7 @@ namespace ModManager
 	public partial class MainWindow : Window
 	{
 		internal const string SteamId = "5339480";
-		private const string SteamLink = "steam://rungameid/" + SteamId, WikiPage = "https://terra-machina.janbocloud.com/", AuthorPage = "https://janbocloud.com/";
+		private const string SteamLink = "steam://rungameid/" + SteamId, AuthorPage = "https://janbocloud.com/";
 		private readonly ModStore store;
 		private readonly Source source;
 		private readonly string languageFile;
@@ -456,7 +456,7 @@ namespace ModManager
 			RenderMenu();
 		}
 
-		private void OpenWiki(object sender, RoutedEventArgs e) => Open(Texts.Japanese ? WikiPage : WikiPage + "en/");
+		private void OpenWiki(object sender, RoutedEventArgs e) => Open(Wiki.Top(Texts.Japanese));
 
 		private void OpenSource(object sender, RoutedEventArgs e) => Open(source.Page);
 
@@ -473,7 +473,7 @@ namespace ModManager
 			if (Directory.Exists(store.Mods)) Open(store.Mods);
 		});
 
-		private void OpenPage(object sender, RoutedEventArgs e) => Open(CardOf(sender).Source!.Page);
+		private void OpenPage(object sender, RoutedEventArgs e) => Open(Wiki.ModPage(CardOf(sender).Source!.Folder, Texts.Japanese));
 
 		private void OpenManager(object sender, RoutedEventArgs e) => Open(catalog!.ManagerPage);
 
