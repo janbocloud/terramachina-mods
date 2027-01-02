@@ -7,6 +7,7 @@
 | --- | --- | --- |
 | [blueprint-share](mods/blueprint-share/README.md) | ブループリントツールの設計図を、文字列とファイルで書き出し・取り込みする | v1.0.5・v1.0.6 |
 | [creative-mode](mods/creative-mode/README.md) | 選んだセーブデータで、アイテムの取り出し・自由飛行・破壊モード・研究の全解放などを使えるようにする | v1.0.6 |
+| [inventory-refill](mods/inventory-refill/README.md) | 持ち物のアイテムの個数を覚えておき、減った分を、倉庫を開いたときに自動で補充する | v1.1.0 |
 | [save-copy](mods/save-copy/README.md) | セーブデータをコピーできるようにする | v1.0.6 |
 | [slot-extension](mods/slot-extension/README.md) | スロット 1～10 をページで切り替えて、持ち物の 60 マスすべてを、持ち物の画面を開かずに使えるようにする | v1.0.6 |
 | [strata-label](mods/strata-label/README.md) | 倉庫の原料の右上に、どのディメンションのどの階層で採れたものかを表示する | v1.0.6 |
@@ -47,6 +48,10 @@ MOD 管理ツールの「メニュー」→「バグ報告」から開くと、�
    ```
 
    ```powershell
+   dotnet build mods/inventory-refill -c Release
+   ```
+
+   ```powershell
    dotnet build mods/save-copy -c Release
    ```
 
@@ -66,7 +71,7 @@ MOD 管理ツールの「メニュー」→「バグ報告」から開くと、�
    dotnet build mods/warehouse-sort -c Release
    ```
 
-   creative-mode・save-copy・slot-extension・strata-label・warehouse-sort は、`shared/Mod.props`（共通のビルド設定）と `shared/loader`（MOD の入口）を使う。
+   creative-mode・inventory-refill・save-copy・slot-extension・strata-label・warehouse-sort は、`shared/Mod.props`（共通のビルド設定）と `shared/loader`（MOD の入口）を使う。
    新しい MOD もこれを使う。
    同じ関数を 2 つの MOD がパッチすると、あとの MOD のパッチしか効かない。
    パッチを足すときは、ほかの MOD が使っていない関数かを `mods` の中で検索して確かめる。
@@ -106,7 +111,7 @@ MOD 管理ツールの「メニュー」→「バグ報告」から開くと、�
 1. 公開先は `Directory.Build.props` の `GitHubRepository`（所有者/リポジトリ）。
 2. 新しい版を出すときは、MOD なら `mod.json` の `version`、管理ツールなら `manager/ModManager.csproj` の `Version` を上げる。
    MOD の名前・説明・動作確認済のゲームの版は、MOD のフォルダの `release.json` に書く。
-   creative-mode・save-copy・slot-extension・strata-label・warehouse-sort では、これが `info.json` として MOD のフォルダにも入り、一覧に載っていないときの名前と説明になる。
+   creative-mode・inventory-refill・save-copy・slot-extension・strata-label・warehouse-sort では、これが `info.json` として MOD のフォルダにも入り、一覧に載っていないときの名前と説明になる。
 3. 配布するファイルと一覧を作る。
 
    ```powershell

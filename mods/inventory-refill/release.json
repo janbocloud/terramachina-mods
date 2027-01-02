@@ -1,0 +1,9 @@
+{
+  "name": { "ja": "インベントリ自動補充", "en": "Inventory Auto-Refill" },
+  "description": {
+    "ja": "持ち物のアイテムの個数を覚えておき、設置などで減った分を、倉庫を開いたときに自動で補充します。倉庫の画面で、持ち物のアイテムを Alt+クリックしてロックします。",
+    "en": "Remembers how many of an item you carry and refills it from the warehouse whenever you open it. Alt+click an item in your inventory on the warehouse screen to lock it."
+  },
+  "game": ["v1.1.0"],
+  "saveSafe": true
+}
