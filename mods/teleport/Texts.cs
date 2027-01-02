@@ -9,6 +9,7 @@ internal static class Texts
 
 	// 設定画面
 	public static string Key => T("カーソルの位置へテレポート", "Teleport to cursor");
+	public static string Group => T("テレポートMOD", "Teleport MOD");
 	public static string ScreenCost => T("テレポートの消費電力（画面）", "Teleport power cost (screen)");
 	public static string MapCost => T("テレポートの消費電力（マップ）", "Teleport power cost (map)");
 	public static string CostTip => T("いまいるディメンションの蓄電容量に対する割合です。\nマルチプレイでは、ホストの設定が使われます。", "Share of the current dimension's power capacity.\nIn multiplayer, the host's setting is used.");

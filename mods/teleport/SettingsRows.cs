@@ -11,7 +11,7 @@ namespace Teleport;
 internal static class SettingsRows
 {
 	private const string ScrollName = "TeleportSettingsScroll";
-	private const float RowHeight = 54f;
+	private const float RowHeight = 54f, HeadingHeight = 46f;
 	private static readonly FieldInfo Settings = Reflect.Field(typeof(GameUi), "settings");
 	private static readonly FieldInfo Pages = Reflect.Field(typeof(SettingsUi), "pages");
 	private static readonly FieldInfo Status = Reflect.Field(typeof(SettingsUi), "status");
@@ -38,23 +38,37 @@ internal static class SettingsRows
 		}
 		scroll.AddChild(content);
 		page.AddChild(scroll);
-		AddRow(content, status, bottom + 12f, map: false);
-		AddRow(content, status, bottom + 12f + RowHeight, map: true);
-		content.CustomMinimumSize = new Vector2(916f, bottom + 12f + RowHeight * 2f);
+		Panel group = AddGroup(content, bottom + 20f);
+		AddRow(group, status, HeadingHeight, map: false);
+		AddRow(group, status, HeadingHeight + RowHeight, map: true);
+		content.CustomMinimumSize = new Vector2(916f, group.Position.Y + group.Size.Y + 8f);
+	}
+
+	/// <summary>この MOD の項目をまとめる、見出し付きの枠。左右の端は、ゲームの項目にそろえる</summary>
+	private static Panel AddGroup(Control content, float y)
+	{
+		Panel group = new() { Name = "TeleportGroup", Position = new Vector2(14f, y), Size = new Vector2(898f, HeadingHeight + RowHeight * 2f + 4f), MouseFilter = Control.MouseFilterEnum.Ignore };
+		StyleBoxFlat frame = new() { BgColor = new Color("18323e"), BorderColor = new Color("648782") };
+		frame.SetBorderWidthAll(1);
+		frame.SetCornerRadiusAll(6);
+		group.AddThemeStyleboxOverride("panel", frame);
+		content.AddChild(group);
+		AddText(group, Texts.Group, new Vector2(16f, 6f), new Vector2(866f, 36f), 19, "d4b580");
+		return group;
 	}
 
 	/// <summary>見た目は、「画面」タブの「HUDの大きさ」に合わせる</summary>
 	private static void AddRow(Control content, Label status, float y, bool map)
 	{
-		AddText(content, map ? Texts.MapCost : Texts.ScreenCost, new Vector2(16f, y), new Vector2(430f, 46f), 19, "e2e8df");
+		AddText(content, map ? Texts.MapCost : Texts.ScreenCost, new Vector2(16f, y), new Vector2(416f, 46f), 19, "e2e8df");
 		HSlider slider = new()
 		{
-			Name = map ? "TeleportMapCost" : "TeleportScreenCost", Position = new Vector2(454f, y + 7f), Size = new Vector2(348f, 36f),
+			Name = map ? "TeleportMapCost" : "TeleportScreenCost", Position = new Vector2(440f, y + 7f), Size = new Vector2(340f, 36f),
 			MinValue = 0.0, MaxValue = 100.0, Step = 5.0, Scrollable = false, TooltipText = Texts.CostTip, AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled,
 		};
 		// タブをホイールでスクロールしたときに、値が変わらないようにする (Scrollable)
 		slider.Value = Costs.Percent(map);
-		Label value = AddText(content, $"{Costs.Percent(map)}%", new Vector2(816f, y), new Vector2(96f, 46f), 18, "81deca");
+		Label value = AddText(content, $"{Costs.Percent(map)}%", new Vector2(786f, y), new Vector2(96f, 46f), 18, "81deca");
 		value.HorizontalAlignment = HorizontalAlignment.Right;
 		content.AddChild(slider);
 		slider.ValueChanged += percent =>
