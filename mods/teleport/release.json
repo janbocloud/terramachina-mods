@@ -1,0 +1,9 @@
+{
+  "name": { "ja": "テレポート", "en": "Teleport" },
+  "description": {
+    "ja": "ディメンションの電力を使って、画面やマップのカーソルの位置へテレポートできるようにします。使う電力の割合は、ゲームの設定の「ゲーム」タブで変えられます。",
+    "en": "Teleport to the cursor on the screen or on the map by spending the dimension's power. The share of power used can be changed on the Game tab of the settings."
+  },
+  "game": ["v1.1.0"],
+  "saveSafe": true
+}

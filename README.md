@@ -11,6 +11,7 @@
 | [save-copy](mods/save-copy/README.md) | セーブデータをコピーできるようにする | v1.0.6 |
 | [slot-extension](mods/slot-extension/README.md) | スロット 1～10 をページで切り替えて、持ち物の 60 マスすべてを、持ち物の画面を開かずに使えるようにする | v1.0.6 |
 | [strata-label](mods/strata-label/README.md) | 倉庫の原料の右上に、どのディメンションのどの階層で採れたものかを表示する | v1.0.6 |
+| [teleport](mods/teleport/README.md) | ディメンションの電力を使って、画面やマップのカーソルの位置へテレポートする | v1.1.0 |
 | [terramachina-wiki-mod](mods/terramachina-wiki-mod/README.md) | 攻略サイトの「植物の圧搾量」で読み込むファイルを、ゲームから書き出す | v1.0.5・v1.0.6 |
 | [warehouse-sort](mods/warehouse-sort/README.md) | 倉庫の工業素材を並べ替え（バイオは条件の組み合わせ）、原料を種類・金属・ディメンション・階層で絞り込めるようにする | v1.0.6 |
 
@@ -60,6 +61,10 @@ MOD 管理ツールの「メニュー」→「バグ報告」から開くと、�
    ```
 
    ```powershell
+   dotnet build mods/teleport -c Release
+   ```
+
+   ```powershell
    dotnet build mods/terramachina-wiki-mod -c Release
    ```
 
@@ -71,7 +76,7 @@ MOD 管理ツールの「メニュー」→「バグ報告」から開くと、�
    dotnet build mods/warehouse-sort -c Release
    ```
 
-   creative-mode・inventory-refill・save-copy・slot-extension・strata-label・warehouse-sort は、`shared/Mod.props`（共通のビルド設定）と `shared/loader`（MOD の入口）を使う。
+   creative-mode・inventory-refill・save-copy・slot-extension・strata-label・teleport・warehouse-sort は、`shared/Mod.props`（共通のビルド設定）と `shared/loader`（MOD の入口）を使う。
    新しい MOD もこれを使う。
    同じ関数を 2 つの MOD がパッチすると、あとの MOD のパッチしか効かない。
    パッチを足すときは、ほかの MOD が使っていない関数かを `mods` の中で検索して確かめる。
@@ -111,7 +116,7 @@ MOD 管理ツールの「メニュー」→「バグ報告」から開くと、�
 1. 公開先は `Directory.Build.props` の `GitHubRepository`（所有者/リポジトリ）。
 2. 新しい版を出すときは、MOD なら `mod.json` の `version`、管理ツールなら `manager/ModManager.csproj` の `Version` を上げる。
    MOD の名前・説明・動作確認済のゲームの版は、MOD のフォルダの `release.json` に書く。
-   creative-mode・inventory-refill・save-copy・slot-extension・strata-label・warehouse-sort では、これが `info.json` として MOD のフォルダにも入り、一覧に載っていないときの名前と説明になる。
+   creative-mode・inventory-refill・save-copy・slot-extension・strata-label・teleport・warehouse-sort では、これが `info.json` として MOD のフォルダにも入り、一覧に載っていないときの名前と説明になる。
 3. 配布するファイルと一覧を作る。
 
    ```powershell
