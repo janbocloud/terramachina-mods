@@ -129,6 +129,26 @@
                      "sha256":  "99374f10801243edf6d71257d47a9459c702d7ab244ba6cb8552e40226907038"
                  },
                  {
+                     "id":  "cursor.teleport",
+                     "folder":  "teleport",
+                     "version":  "1.0.0",
+                     "game":  [
+                                  "v1.1.0"
+                              ],
+                     "saveSafe":  true,
+                     "name":  {
+                                  "ja":  "テレポート",
+                                  "en":  "Teleport"
+                              },
+                     "description":  {
+                                         "ja":  "ディメンションの電力を使って、画面やマップのカーソルの位置へテレポートできるようにします。使う電力の割合は、ゲームの設定の「ゲーム」タブで変えられます。",
+                                         "en":  "Teleport to the cursor on the screen or on the map by spending the dimension\u0027s power. The share of power used can be changed on the Game tab of the settings."
+                                     },
+                     "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/teleport",
+                     "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/teleport-1.0.0/teleport-1.0.0.zip",
+                     "sha256":  "42d68e06c9491a8be9004fdab370679afe95e33d155545219d96f6a13ac84fc2"
+                 },
+                 {
                      "id":  "terramachina.wiki",
                      "folder":  "terramachina-wiki-mod",
                      "version":  "1.0.0",
