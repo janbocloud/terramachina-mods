@@ -49,6 +49,26 @@
                      "sha256":  "17e28ddfb258f94db1e1021432bc1017eccfcab1aaab2a3a65e61d6c0f2769ff"
                  },
                  {
+                     "id":  "inventory.refill",
+                     "folder":  "inventory-refill",
+                     "version":  "1.0.0",
+                     "game":  [
+                                  "v1.1.0"
+                              ],
+                     "saveSafe":  true,
+                     "name":  {
+                                  "ja":  "インベントリ自動補充",
+                                  "en":  "Inventory Auto-Refill"
+                              },
+                     "description":  {
+                                         "ja":  "持ち物のアイテムの個数を覚えておき、設置などで減った分を、倉庫を開いたときに自動で補充します。倉庫の画面で、持ち物のアイテムを Alt+クリックしてロックします。",
+                                         "en":  "Remembers how many of an item you carry and refills it from the warehouse whenever you open it. Alt+click an item in your inventory on the warehouse screen to lock it."
+                                     },
+                     "page":  "https://github.com/janbocloud/terramachina-mods/tree/main/mods/inventory-refill",
+                     "url":  "https://github.com/janbocloud/terramachina-mods/releases/download/inventory-refill-1.0.0/inventory-refill-1.0.0.zip",
+                     "sha256":  "272849bf9ecc4c32680044b1dd8db5f4e4ade5effdabc361bf65e87db9f887d0"
+                 },
+                 {
                      "id":  "save.copy",
                      "folder":  "save-copy",
                      "version":  "1.0.0",
